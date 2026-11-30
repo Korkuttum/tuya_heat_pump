@@ -30,12 +30,12 @@
 | 16 | Climalution -5G | | 40 | Macon/Arctic | | 64 | Swim&Fun Fjord |
 | 17 | Cordivari Vestalis | | 41 | Madimack InverELITE V4 | | 65 | TEC HS8/HS10 Monoblock |
 | 18 | Della | | 42 | Mango | | 66 | U-Energy |
-| 19 | Ecologic Ecopool | | 43 | Michl SMP0/V2 | | 67 | Ultimate T-PRO 12K |
-| 20 | Ecolynx | | 44 | Mitsubishi Heavy Industries TWMBS 2203 J-1 | | 68 | Water TechniX |
-| 21 | Effecta Air-IQ R290 | | 45 | Mitte Aerotermia | | 69 | W'eau |
-| 22 | Effecta Air-IQ V2 | | 46 | Mr. Silent FC25 (Aquara Pool Inverter) | | 70 | W'eau WFI-007 |
-| 23 | Elterm 18CHW-RMS | | 47 | MyCond BeeHeat | | 71 | Wopoltop |
-| 24 | Energie Aquapura Monobloc 270ix | | 48 | MyCond BeeThermic |
+| 19 | Ecologic Ecopool | | 43 | Michl SMP0/V2 | | 67 | U-Energy FLM-GH Geothermal |
+| 20 | Ecolynx | | 44 | Mitsubishi Heavy Industries TWMBS 2203 J-1 | | 68 | Ultimate T-PRO 12K |
+| 21 | Effecta Air-IQ R290 | | 45 | Mitte Aerotermia | | 69 | Water TechniX |
+| 22 | Effecta Air-IQ V2 | | 46 | Mr. Silent FC25 (Aquara Pool Inverter) | | 70 | W'eau |
+| 23 | Elterm 18CHW-RMS | | 47 | MyCond BeeHeat | | 71 | W'eau WFI-007 |
+| 24 | Energie Aquapura Monobloc 270ix | | 48 | MyCond BeeThermic | | 72 | Wopoltop |
 ---
 
 This project allows you to control and monitor your Tuya heat pump device through Home Assistant — supports Cloud, Local (LAN push), and optional real-time MQTT push on top of Cloud mode.
