@@ -8,8 +8,9 @@
 # all_6d_data (dp 145, 220-226 bytes). Read from it so far:
 #   - byte 0, bit 0x20: set while the unit is on (matches the
 #     reporter's on/off tests on a real unit).
-#   - byte 1: heating water temperature in degrees C ("Current Temp"
-#     of the app's heating tab); byte 7: heating target temperature.
+#   - byte 1: water outlet (heating water) temperature in degrees C
+#     ("Current Temp" of the app's heating tab, confirmed by the
+#     reporter as the outlet temperature); byte 7: heating target.
 #     Matched with the app's screenshots on two dumps (48 / 50 and
 #     45 / 47 degrees).
 #   - byte 26: hot water target temperature in degrees C.
@@ -59,7 +60,7 @@ SENSOR_TYPES = {
         "raw_source": "all_6d_data",
         "field_index": 1,
         "encoding": "uint8",
-        "name": "Current Temperature",
+        "name": "Water Outlet Temperature",
         "unit": "°C",
         "icon": "mdi:thermometer",
         "device_class": "temperature",
