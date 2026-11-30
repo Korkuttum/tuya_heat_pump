@@ -315,6 +315,15 @@ NUMBER_TYPES = {
         "max_value": 60.0,
         "step": 1.0,
         "api_conversion": "value",
+        # The plain dp 4 is not kept up to date (0 in the cloud, never
+        # sent locally); the value is byte 26 of the status block.
+        # Writes still go to dp 4.
+        "state_raw": {
+            "dp_id": 145,
+            "raw_source": "all_6d_data",
+            "field_index": 26,
+            "encoding": "uint8",
+        },
     },
     "heating_zone1_target_temp": {
         "dp_id": 105,
@@ -326,6 +335,15 @@ NUMBER_TYPES = {
         "max_value": 75.0,
         "step": 1.0,
         "api_conversion": "value",
+        # The plain dp 105 is not kept up to date (0 in the cloud, never
+        # sent locally); the value is byte 7 of the status block.
+        # Writes still go to dp 105.
+        "state_raw": {
+            "dp_id": 145,
+            "raw_source": "all_6d_data",
+            "field_index": 7,
+            "encoding": "uint8",
+        },
     },
     "heating_zone2_target_temp": {
         "dp_id": 106,
