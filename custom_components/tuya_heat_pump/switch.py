@@ -275,6 +275,20 @@ class TuyaHeatpumpSwitch(SwitchEntity):
                 raw_source in self.coordinator.data
             )
 
+        # A switch that reads its state from a raw status block (state_raw)
+        # is usable while that block is there, even if the device never
+        # reports the plain DP itself (some units do not on a local
+        # connection); commands still go to the plain DP.
+        if (state_raw := self._config.get("state_raw")) is not None:
+            raw_source = resolve_raw_source(self.coordinator, state_raw)
+            if (
+                self.coordinator.last_update_success and
+                self.coordinator.data is not None and
+                raw_source is not None and
+                raw_source in self.coordinator.data
+            ):
+                return True
+
         return (
             self.coordinator.last_update_success and
             self.coordinator.data is not None and
