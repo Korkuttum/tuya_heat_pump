@@ -134,6 +134,27 @@ class TuyaHeatpumpNumber(NumberEntity):
                 _LOGGER.warning("Conversion failed for raw %s: %s", self._number_code, err)
                 return raw_value
 
+        # Optional: the unit does not report the plain DP reliably, so the
+        # value is read from a field inside a raw DP instead, while writes
+        # still go to the plain DP (see "state_raw" in a model).
+        if (state_raw := self._config.get("state_raw")) is not None:
+            raw_source = resolve_raw_source(self.coordinator, state_raw)
+            if raw_source and self.coordinator.data and raw_source in self.coordinator.data:
+                raw_value = decode_raw_field(
+                    self.coordinator.data[raw_source].get('value'),
+                    state_raw['field_index'],
+                    state_raw.get('encoding', 'uint8'),
+                )
+                if raw_value is not None:
+                    try:
+                        result = Conversion(
+                            state_raw.get('conversion', 'value')
+                        ).convert(raw_value)
+                        return float(result) if isinstance(result, (int, float)) else result
+                    except Exception as err:
+                        _LOGGER.warning("State conversion failed for %s: %s", self._number_code, err)
+            # Raw value not available (yet): fall through to the plain DP.
+
         lookup_code = self._lookup_code()
         if not self.coordinator.data or lookup_code not in self.coordinator.data:
             return None
@@ -227,6 +248,19 @@ class TuyaHeatpumpNumber(NumberEntity):
                 raw_source is not None and
                 raw_source in self.coordinator.data
             )
+
+        # A number that reads its value from a raw status block (state_raw)
+        # is usable while that block is there, even if the device never
+        # reports the plain DP itself; writes still go to the plain DP.
+        if (state_raw := self._config.get("state_raw")) is not None:
+            raw_source = resolve_raw_source(self.coordinator, state_raw)
+            if (
+                self.coordinator.last_update_success and
+                self.coordinator.data is not None and
+                raw_source is not None and
+                raw_source in self.coordinator.data
+            ):
+                return True
 
         return (
             self.coordinator.last_update_success and
