@@ -22,6 +22,7 @@ None of these are part of the Home Assistant integration itself — they're run 
 | 🔑 | [`lokal_key_extractor.py`](#-2-lokal_key_extractorpy) | Find your device's Local Key | `requests` |
 | 📡 | [`tuya_dps_explorer.py`](#-3-tuya_dps_explorerpy) | Read raw values over LAN | `tinytuya` |
 | 🧩 | [`raw_explorer.py`](#-4-raw_explorerpy) | Decode hidden raw data-points (GUI) | none (self-installs) |
+| 🔬 | [`raw_explorer_v2.py`](#-5-raw_explorer_v2py) | Find values inside raw data-points with snapshots (GUI, cloud or local) | none (self-installs) |
 
 <br>
 
@@ -126,6 +127,48 @@ A live-updating **GUI** for reverse-engineering `raw` type data-points — the o
 > 🧠 **Common gotcha:** if a field's value jumps by exactly 65536 (or a multiple of it) between two readings, that usually means two *different* 16-bit values are packed into what looks like one 32-bit field — it needs splitting into upper/lower halves rather than being treated as one number. Ask if you're not sure how to handle it, we can help work it out from your readings.
 
 📎 [**View script →**](https://github.com/Korkuttum/tuya_heat_pump/blob/main/test/raw_explorer.py)
+
+</details>
+
+<br>
+
+<details>
+<summary><h3>🔬 5. <code>raw_explorer_v2.py</code></h3><sub>Find out which byte of a raw data-point holds a value from the app, compare states, and send the result in one file.</sub></summary>
+
+A newer, **read-only** helper for devices that keep their real status in one big `raw` data-point (a block of bytes). Instead of guessing, you save **snapshots** of known states, type the values the app shows, and the tool finds the bytes that match. It never sends anything to the device.
+
+> 💡 **Requirements:** Python 3.9+ with `tkinter` (included in the standard Windows/macOS installer). The packages it needs install themselves on first use.
+
+**What it can do**
+
+| | Feature |
+|:---:|---|
+| 🔌 | Connect through the **cloud** (Access ID / Access Secret / region / Device ID) or over the **local network** (IP / Device ID / local key; protocol `auto` tries 3.5, 3.4, 3.3 ...) |
+| 📂 | Or **open files**: a `tuya_api_test.py` dump, a Home Assistant log with debug logging of this integration, or a file made by this tool |
+| 🧮 | Every byte of a raw data-point at once: hex, byte, bits, 16-bit and 32-bit readings in both byte orders. No more guessing how a block is split |
+| 🟨 | Bytes that just changed are yellow; "Only changed bytes" hides the ones that never move |
+| 📸 | **Snapshots** with a name and the values the app shows ("Heating target = 50") |
+| ⚖️ | **Compare** two snapshots: exactly which bytes and which bits changed (e.g. `byte 0: bit 5 (0x20)` = power) |
+| 🔎 | **Find a value**: type a number from the app and see where it is, also with common scales (÷10, ÷100, °F → °C ...). With values typed in several snapshots it keeps only the places that match all of them and follow the app |
+| 📝 | Change log of every change while it runs (CSV export) |
+| 📦 | **Create file for developer**: one zip on your Desktop with snapshots and change log. No keys, passwords or IP address in it |
+
+**📋 Step by step**
+
+| Step | Action |
+|:---:|---|
+| 1 | Run `python raw_explorer_v2.py` and click **Connect** (or **Open file(s)**) |
+| 2 | In the app, put the unit in a known state (e.g. heating ON, target 50 °C) and wait until the values settle |
+| 3 | Click **Save snapshot**, give it a name and type what the app shows, one per line, e.g. `Heating target = 50` and `Water outlet = 48` |
+| 4 | Change **one** thing in the app (heating OFF, another target, hot water ON ...) and save another snapshot. Three or four snapshots are usually enough |
+| 5 | Optional: **Snapshots → Compare** two of them, or **Find a value → Search all snapshots** to see the result yourself |
+| 6 | Click **Create file for developer** and attach the zip to your GitHub issue |
+
+> 🧠 **Tip:** change only one thing between two snapshots, and type the app's values each time. The more different values a setting had in your snapshots, the more sure the result is.
+
+Without the window, from a terminal: `python raw_explorer_v2.py --diff A.txt B.txt` lists the changed bytes between two dumps, `python raw_explorer_v2.py --find 48 A.txt` lists where a value is.
+
+📎 [**View script →**](https://github.com/Korkuttum/tuya_heat_pump/blob/main/test/raw_explorer_v2.py)
 
 </details>
 
