@@ -753,6 +753,45 @@ class LocalReader(threading.Thread):
             self.q.put(("error", f"Local connection failed:\n{err}"))
 
 
+def normalize_scan(found: dict) -> list[dict]:
+    """Rows (ip, id, version, product key) from a network scan result."""
+    rows = []
+    for ip, d in (found or {}).items():
+        if not isinstance(d, dict):
+            continue
+        rows.append({
+            "ip": d.get("ip") or ip,
+            "id": d.get("gwId") or d.get("id") or "",
+            "version": str(d.get("version") or ""),
+            "product_key": d.get("productKey") or "",
+        })
+    rows.sort(key=lambda r: tuple(int(p) if p.isdigit() else 0 for p in r["ip"].split(".")))
+    return rows
+
+
+def scan_local(scantime: int = 10) -> list[dict]:
+    """Listens for the broadcasts Tuya devices send on the local network.
+
+    Passive: nothing is sent to the devices and no ports are probed.
+    """
+    ensure_package("tinytuya")
+    import contextlib
+    import tinytuya.scanner as scanner
+    with contextlib.redirect_stdout(io.StringIO()):
+        found = scanner.devices(verbose=False, scantime=scantime, color=False, poll=False, forcescan=False,
+                                byID=False, show_timer=False, discover=True, assume_yes=True)
+    return normalize_scan(found)
+
+
+def cloud_local_key(access_id: str, access_secret: str, region: str, device_id: str) -> tuple[str, str]:
+    """(local key, device name) of a device from the cloud."""
+    ensure_package("requests")
+    api = CloudReader(None, access_id, access_secret, region, device_id, 5)
+    api._token()
+    res = api._get(f"/v1.0/devices/{device_id}").get("result") or {}
+    return res.get("local_key") or "", res.get("name") or ""
+
+
 def load_settings() -> dict:
     try:
         with open(SETTINGS_PATH, encoding="utf-8") as f:
@@ -778,9 +817,12 @@ def save_settings(values: dict) -> None:
 HELP_TEXT = """How to use
 
 1. Connect
-   Click "Connect" and choose Cloud (Access ID, Access Secret, region,
-   Device ID; same as for the integration) or Local (IP address, Device ID,
-   local key; protocol "auto" tries all). You can also open saved files:
+   Click "Connect" and fill in the cloud details (Access ID, Access Secret,
+   region, Device ID; the same as for the integration).
+   For the local network choose "Local network" (or click "Switch to
+   local"): with the cloud details filled in, the tool gets the local key
+   from the cloud and finds the device in your network by itself; you
+   only click Connect. You can also open saved files:
    a tuya_api_test.py dump, a Home Assistant log with debug logging of the
    integration, or a file made by this tool.
 
@@ -822,13 +864,15 @@ def run_gui(hook=None):
     from tkinter import ttk, messagebox, filedialog
 
     class ConnectDialog(tk.Toplevel):
-        def __init__(self, master, settings):
+        CLOUD_KEYS = ("access_id", "access_secret", "region", "device_id")
+
+        def __init__(self, master, settings, secrets=None):
             super().__init__(master)
             self.title("Connect")
             self.transient(master)
             self.resizable(False, False)
             self.result = None
-            s = settings
+            s = {**settings, **(secrets or {})}
             self.mode = tk.StringVar(value=s.get("mode", "cloud"))
             frm = ttk.Frame(self, padding=12)
             frm.pack(fill="both", expand=True)
@@ -840,9 +884,10 @@ def run_gui(hook=None):
             fields = [
                 ("access_id", "Access ID", "cloud", False), ("access_secret", "Access Secret", "cloud", True),
                 ("region", "Region (eu / us / cn / in)", "cloud", False),
+                ("device_id", "Device ID", "both", False),
                 ("ip", "IP address", "local", False), ("local_key", "Local key", "local", True),
                 ("version", "Protocol (auto / 3.3 / 3.4 / 3.5)", "local", False),
-                ("device_id", "Device ID", "both", False), ("interval", "Read every (seconds)", "both", False),
+                ("interval", "Read every (seconds)", "both", False),
             ]
             defaults = {"region": "eu", "version": "auto", "interval": "5"}
             for i, (key, text, mode, secret) in enumerate(fields, start=1):
@@ -852,21 +897,212 @@ def run_gui(hook=None):
                 lab.grid(row=i, column=0, sticky="w", pady=2)
                 ent.grid(row=i, column=1, sticky="we", pady=2)
                 self.vars[key], self.rows[key] = var, (lab, ent, mode)
+
+            # Local network: fill in IP, protocol and local key by itself
+            # (local key from the cloud, IP and protocol from a scan).
+            self.local_box = ttk.LabelFrame(frm, text="Local network", padding=8)
+            self.local_box.grid(row=15, column=0, columnspan=2, sticky="we", pady=(10, 0))
+            hb = ttk.Frame(self.local_box)
+            hb.pack(fill="x")
+            self.auto_btn = ttk.Button(hb, text="Find my device automatically", command=self._auto)
+            self.auto_btn.pack(side="left")
+            self.scan_btn = ttk.Button(hb, text="Scan network only", command=self._scan)
+            self.scan_btn.pack(side="left", padx=6)
+            self.help_var = tk.StringVar(value="Fill in the cloud details above (same as for the integration) and "
+                                              "click 'Find my device automatically': the tool gets the local key "
+                                              "from the cloud and finds the device in your network.")
+            ttk.Label(self.local_box, textvariable=self.help_var, foreground="#555", wraplength=470,
+                      justify="left").pack(anchor="w", pady=(6, 4))
+            lf = ttk.Frame(self.local_box)
+            lf.pack(fill="both", expand=True)
+            self.scan_tree = ttk.Treeview(lf, columns=("IP", "Device ID", "Protocol", "Product"), show="headings", height=4)
+            for c, w in (("IP", 110), ("Device ID", 190), ("Protocol", 60), ("Product", 120)):
+                self.scan_tree.heading(c, text=c)
+                self.scan_tree.column(c, width=w, anchor="w")
+            self.scan_tree.pack(fill="both", expand=True)
+            self.scan_tree.tag_configure("match", background="#d8f5d0")
+            self.scan_tree.bind("<<TreeviewSelect>>", self._pick)
+            self.scan_rows = []
+            self._jobs = queue.Queue()
+            self._pending = set()
+            self._key_result = None
+            self._scan_result = None
+            self._auto_tried = False
+
             ttk.Label(frm, text="Keys are not saved. Only the device ID, IP, region and protocol are remembered.",
                       foreground="#666").grid(row=20, column=0, columnspan=2, sticky="w", pady=(8, 0))
             btns = ttk.Frame(frm)
             btns.grid(row=21, column=0, columnspan=2, sticky="e", pady=(10, 0))
-            ttk.Button(btns, text="Connect", command=self._ok).pack(side="right")
+            self.ok_btn = ttk.Button(btns, text="Connect", command=self._ok)
+            self.ok_btn.pack(side="right")
             ttk.Button(btns, text="Cancel", command=self.destroy).pack(side="right", padx=6)
             self._mode()
             self.bind("<Return>", lambda e: self._ok())
+            self.after(200, self._poll_jobs)
             self.grab_set()
 
+        def _v(self, key):
+            return self.vars[key].get().strip()
+
+        def _cloud_ready(self):
+            return all(self._v(k) for k in ("access_id", "access_secret", "region"))
+
         def _mode(self):
-            m = self.mode.get()
-            for lab, ent, mode in self.rows.values():
-                state = "normal" if mode in ("both", m) else "disabled"
-                ent.configure(state=state)
+            if self.mode.get() == "local":
+                self.local_box.grid()
+                # switching to local with the cloud details at hand:
+                # look the device up right away
+                if not self._auto_tried and self._cloud_ready() and not (self._v("ip") and self._v("local_key")):
+                    self.after(100, self._auto)
+            else:
+                self.local_box.grid_remove()
+
+        # background jobs report back through a queue (Tk is not thread safe)
+        def _poll_jobs(self):
+            try:
+                while True:
+                    kind, payload = self._jobs.get_nowait()
+                    if kind == "scan":
+                        self._scan_done(payload)
+                    elif kind == "key":
+                        self._key_done(payload)
+            except queue.Empty:
+                pass
+            try:
+                self.after(200, self._poll_jobs)
+            except tk.TclError:
+                pass  # dialog closed
+
+        def _busy(self, busy):
+            for b in (self.auto_btn, self.scan_btn):
+                b.configure(state="disabled" if busy else "normal")
+
+        def _auto(self):
+            if self._pending:
+                return
+            self._auto_tried = True
+            self._key_result = self._scan_result = None
+            if not self._cloud_ready():
+                self.help_var.set("Cloud details missing: the local key cannot be fetched. Searching the network "
+                                  "only; enter the local key by hand.")
+                self._scan(auto=True)
+                return
+            self.help_var.set("Getting the local key from the cloud and looking for the device in your "
+                              "network ... (about 10 seconds)")
+            self._scan(auto=True)
+            if self._v("device_id"):
+                self._fetch_key()
+
+        def _scan(self, auto=False):
+            self._busy(True)
+            self._pending.add("scan")
+            if not auto:
+                self._scan_result = None
+                self.help_var.set("Listening for devices ... (about 10 seconds)")
+            self.scan_tree.delete(*self.scan_tree.get_children())
+
+            def job():
+                try:
+                    self._jobs.put(("scan", scan_local(10)))
+                except Exception as err:
+                    log_exception("scan failed")
+                    self._jobs.put(("scan", err))
+            threading.Thread(target=job, daemon=True).start()
+
+        def _fetch_key(self):
+            v = {k: self._v(k) for k in self.CLOUD_KEYS}
+            self._pending.add("key")
+            self._busy(True)
+
+            def job():
+                try:
+                    self._jobs.put(("key", cloud_local_key(v["access_id"], v["access_secret"], v["region"], v["device_id"])))
+                except Exception as err:
+                    log(f"local key request failed: {err}")
+                    self._jobs.put(("key", err))
+            threading.Thread(target=job, daemon=True).start()
+
+        def _scan_done(self, rows):
+            self._pending.discard("scan")
+            self._scan_result = rows
+            if isinstance(rows, Exception):
+                rows = []
+            self.scan_rows = rows
+            want = self._v("device_id")
+            match = [i for i, r in enumerate(rows) if want and r["id"] == want]
+            for i, r in enumerate(rows):
+                self.scan_tree.insert("", "end", iid=str(i), tags=("match",) if i in match else (),
+                                      values=(r["ip"], r["id"], r["version"], r["product_key"]))
+            if match or (not want and len(rows) == 1):
+                i = match[0] if match else 0
+                self._fill_from(rows[i])
+                self.scan_tree.selection_set(str(i))
+                # Device ID was empty and only one device answered: now the
+                # key can be fetched for it
+                if not want and self._auto_tried and self._cloud_ready():
+                    self._fetch_key()
+            self._finish()
+
+        def _key_done(self, res):
+            self._pending.discard("key")
+            self._key_result = res
+            if not isinstance(res, Exception) and res[0]:
+                self.vars["local_key"].set(res[0])
+            self._finish()
+
+        def _fill_from(self, r):
+            self.vars["ip"].set(r["ip"])
+            if r["id"]:
+                self.vars["device_id"].set(r["id"])
+            if r["version"]:
+                self.vars["version"].set(r["version"])
+
+        def _pick(self, _e=None):
+            sel = self.scan_tree.selection()
+            if not sel or self._pending:
+                return
+            r = self.scan_rows[int(sel[0])]
+            changed = r["id"] and r["id"] != self._v("device_id")
+            self._fill_from(r)
+            if changed:
+                self.vars["local_key"].set("")
+                if self._cloud_ready():
+                    self.help_var.set("Getting the local key of this device from the cloud ...")
+                    self._fetch_key()
+                    return
+            self._finish()
+
+        def _finish(self):
+            """One plain message once the running lookups are done."""
+            if self._pending:
+                return
+            self._busy(False)
+            scan, key = self._scan_result, self._key_result
+            have_ip, have_key = bool(self._v("ip")), bool(self._v("local_key"))
+            name = key[1] if isinstance(key, tuple) and key[1] else "the device"
+            parts = []
+            if isinstance(scan, Exception):
+                parts.append(f"The network scan failed ({scan}).")
+            elif scan is not None and not have_ip:
+                if scan:
+                    parts.append(f"{len(scan)} device(s) answered, but not this Device ID. Click your device in "
+                                 "the list, or check that the computer is in the same network.")
+                else:
+                    parts.append("No device answered the scan. The computer must be in the same network as "
+                                 "the device (not a guest network or VPN). You can type the IP address.")
+            if isinstance(key, Exception):
+                parts.append(f"The local key could not be read from the cloud ({key}). Enter it by hand.")
+            elif isinstance(key, tuple) and not key[0]:
+                parts.append("The cloud did not return a local key for this device. Enter it by hand.")
+            if have_ip and have_key:
+                self.help_var.set(f"Ready: {name} found at {self._v('ip')} (protocol {self._v('version')}), "
+                                  "local key filled in. Click Connect." + (" " + " ".join(parts) if parts else ""))
+                self.ok_btn.focus_set()
+            elif parts:
+                self.help_var.set(" ".join(parts))
+            elif scan is not None and have_ip:
+                self.help_var.set("Device found. Enter the local key (or fill in the cloud details and click "
+                                  "'Find my device automatically').")
 
         def _ok(self):
             v = {k: var.get().strip() for k, var in self.vars.items()}
@@ -920,6 +1156,7 @@ def run_gui(hook=None):
             self.paused = False
             self.state, self.codes, self.types = {}, {}, {}
             self.info = {}
+            self.secrets = {}
             self.snapshots, self.events = [], []
             self.byte_changed = {}   # (dp, offset) -> last change time
             self.byte_bits = {}      # (dp, offset) -> OR of all flipped bits
@@ -937,6 +1174,7 @@ def run_gui(hook=None):
             bar = ttk.Frame(self.root, padding=(8, 6))
             bar.pack(fill="x")
             ttk.Button(bar, text="Connect", command=self.connect).pack(side="left")
+            ttk.Button(bar, text="Switch to local", command=lambda: self.connect("local")).pack(side="left", padx=4)
             ttk.Button(bar, text="Open file(s)", command=self.open_files).pack(side="left", padx=4)
             self.pause_btn = ttk.Button(bar, text="Pause", command=self.toggle_pause)
             self.pause_btn.pack(side="left", padx=4)
@@ -1063,13 +1301,19 @@ def run_gui(hook=None):
             f.pack(fill="both", expand=True)
 
         # ------------------------------------------------------- connection
-        def connect(self):
-            dlg = ConnectDialog(self.root, load_settings())
+        def connect(self, mode=None):
+            settings = load_settings()
+            if mode:
+                settings["mode"] = mode
+            dlg = ConnectDialog(self.root, settings, self.secrets)
             self.root.wait_window(dlg)
             v = dlg.result
             if not v:
                 return
             save_settings(v)
+            # kept in memory while the tool runs (so switching between cloud
+            # and local needs no retyping); never written to disk
+            self.secrets = {k: v[k] for k in ("access_id", "access_secret", "local_key") if v.get(k)}
             self.stop_reader()
             interval = float(v["interval"])
             if v["mode"] == "cloud":

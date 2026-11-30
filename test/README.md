@@ -143,7 +143,8 @@ A newer, **read-only** helper for devices that keep their real status in one big
 
 | | Feature |
 |:---:|---|
-| 🔌 | Connect through the **cloud** (Access ID / Access Secret / region / Device ID) or over the **local network** (IP / Device ID / local key; protocol `auto` tries 3.5, 3.4, 3.3 ...) |
+| 🔌 | Connect through the **cloud** (Access ID / Access Secret / region / Device ID) or over the **local network** |
+| 🪄 | **Local setup in one click:** with the cloud details filled in, choose *Local network* (or *Switch to local*): the tool gets the local key from the cloud, finds the device in your network and fills in IP address and protocol by itself. You only click *Connect* |
 | 📂 | Or **open files**: a `tuya_api_test.py` dump, a Home Assistant log with debug logging of this integration, or a file made by this tool |
 | 🧮 | Every byte of a raw data-point at once: hex, byte, bits, 16-bit and 32-bit readings in both byte orders. No more guessing how a block is split |
 | 🟨 | Bytes that just changed are yellow; "Only changed bytes" hides the ones that never move |
@@ -157,7 +158,7 @@ A newer, **read-only** helper for devices that keep their real status in one big
 
 | Step | Action |
 |:---:|---|
-| 1 | Run `python raw_explorer_v2.py` and click **Connect** (or **Open file(s)**) |
+| 1 | Run `python raw_explorer_v2.py`, click **Connect** and enter the cloud details (or **Open file(s)**). For the local network choose **Local network**: everything else is filled in for you |
 | 2 | In the app, put the unit in a known state (e.g. heating ON, target 50 °C) and wait until the values settle |
 | 3 | Click **Save snapshot**, give it a name and type what the app shows, one per line, e.g. `Heating target = 50` and `Water outlet = 48` |
 | 4 | Change **one** thing in the app (heating OFF, another target, hot water ON ...) and save another snapshot. Three or four snapshots are usually enough |
