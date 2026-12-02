@@ -12,30 +12,31 @@
 
 | No | Brand | | No | Brand | | No | Brand |
 |---|---|---|---|---|---|---|---|
-| 1 | Arçelik (Beko, Grundig) | | 25 | EnviroSun HP+ | | 49 | NMT MIA13 |
-| 2 | Alsavo by Zealux | | 26 | Evoheat 40T | | 50 | Poolex Dreamline |
-| 3 | ACIQ | | 27 | Fairland | | 51 | Poolsana |
-| 4 | Adlar Castra | | 28 | Fairland Inverter Plus | | 52 | Power World |
-| 5 | Adlar Castra Domestic | | 29 | GRAT | | 53 | Power World PW030 |
-| 6 | Adlar Fjord Pro | | 30 | Heative Next | | 54 | Power World R290 Full DC |
-| 7 | Alps Exclusive | | 31 | Hogan Calore-NA 8-12 | | 55 | Pure Blue Onyx |
-| 8 | Alps Exclusive (f3w5t8 variant) | | 32 | Inventor Xforce | | 56 | Rakentaa |
-| 9 | Aqua Clear Turbo Silence AXR13 | | 33 | IPS Pool Systems | | 57 | Reclaim Eco R290 |
-| 10 | AquaForte Mr. Perfect | | 34 | ITS | | 58 | Rinnai Enviroflo GR (EHPG280VM) |
-| 11 | Aquark | | 35 | Ivapool | | 59 | Rotenso |
-| 12 | Aquastrong | | 36 | Kensol | | 60 | Sannover Stelios 2 |
-| 13 | Aquatech X6 | | 37 | Klimalife | | 61 | Smad Monobloc 12kW |
-| 14 | Aquatech X6 320L | | 38 | Kushiro (Luqstoff) | | 62 | SolarEast |
-| 15 | Argo Apollo 12HP | | 39 | Lunna LV LT1530 (Nordic LV LT1530) | | 63 | SolarEast BLN |
-| 16 | Climalution -5G | | 40 | Macon/Arctic | | 64 | Swim&Fun Fjord |
-| 17 | Cordivari Vestalis | | 41 | Madimack InverELITE V4 | | 65 | TEC HS8/HS10 Monoblock |
-| 18 | Della | | 42 | Mango | | 66 | U-Energy |
-| 19 | Ecologic Ecopool | | 43 | Michl SMP0/V2 | | 67 | U-Energy FLM-GH Geothermal |
-| 20 | Ecolynx | | 44 | Mitsubishi Heavy Industries TWMBS 2203 J-1 | | 68 | Ultimate T-PRO 12K |
-| 21 | Effecta Air-IQ R290 | | 45 | Mitte Aerotermia | | 69 | Water TechniX |
-| 22 | Effecta Air-IQ V2 | | 46 | Mr. Silent FC25 (Aquara Pool Inverter) | | 70 | W'eau |
-| 23 | Elterm 18CHW-RMS | | 47 | MyCond BeeHeat | | 71 | W'eau WFI-007 |
-| 24 | Energie Aquapura Monobloc 270ix | | 48 | MyCond BeeThermic | | 72 | Wopoltop |
+| 1 | Arçelik (Beko, Grundig) | | 26 | EnviroSun HP+ | | 51 | Poolex Dreamline |
+| 2 | Alsavo by Zealux | | 27 | Evoheat 40T | | 52 | Poolsana |
+| 3 | ACIQ | | 28 | Fairland | | 53 | Power World |
+| 4 | Adlar Castra | | 29 | Fairland Inverter Plus | | 54 | Power World PW030 |
+| 5 | Adlar Castra Domestic | | 30 | GRAT | | 55 | Power World R290 Full DC |
+| 6 | Adlar Fjord Pro | | 31 | Heative Next | | 56 | Pure Blue Onyx |
+| 7 | Alps Exclusive | | 32 | Hogan Calore-NA 8-12 | | 57 | Rakentaa |
+| 8 | Alps Exclusive (f3w5t8 variant) | | 33 | Inventor Xforce | | 58 | Reclaim Eco R290 |
+| 9 | Aqua Clear Turbo Silence AXR13 | | 34 | IPS Pool Systems | | 59 | Rinnai Enviroflo GR (EHPG280VM) |
+| 10 | AquaForte Mr. Perfect | | 35 | ITS | | 60 | Rotenso |
+| 11 | Aquark | | 36 | Ivapool | | 61 | Sannover Stelios 2 |
+| 12 | Aquastrong | | 37 | Kensol | | 62 | Smad Monobloc 12kW |
+| 13 | Aquatech X6 | | 38 | Klimalife | | 63 | SolarEast |
+| 14 | Aquatech X6 320L | | 39 | Kushiro (Luqstoff) | | 64 | SolarEast BLN |
+| 15 | Argo Apollo 12HP | | 40 | Lunna LV LT1530 (Nordic LV LT1530) | | 65 | Swim&Fun Fjord |
+| 16 | Climalution -5G | | 41 | Macon/Arctic | | 66 | TEC HS8/HS10 Monoblock |
+| 17 | Cordivari Vestalis | | 42 | Madimack InverELITE V4 | | 67 | U-Energy |
+| 18 | Della | | 43 | Mango | | 68 | U-Energy FLM-GH Geothermal |
+| 19 | Ecologic Ecopool | | 44 | Michl SMP0/V2 | | 69 | Ultimate T-PRO 12K |
+| 20 | Ecolynx | | 45 | Mitsubishi Heavy Industries TWMBS 2203 J-1 | | 70 | Water TechniX |
+| 21 | Effecta Air-IQ R290 | | 46 | Mitte Aerotermia | | 71 | W'eau |
+| 22 | Effecta Air-IQ R290 PW58384-4 | | 47 | Mr. Silent FC25 (Aquara Pool Inverter) | | 72 | W'eau WFI-007 |
+| 23 | Effecta Air-IQ V2 | | 48 | MyCond BeeHeat | | 73 | Wopoltop |
+| 24 | Elterm 18CHW-RMS | | 49 | MyCond BeeThermic |
+| 25 | Energie Aquapura Monobloc 270ix | | 50 | NMT MIA13 |
 ---
 
 This project allows you to control and monitor your Tuya heat pump device through Home Assistant — supports Cloud, Local (LAN push), and optional real-time MQTT push on top of Cloud mode.
