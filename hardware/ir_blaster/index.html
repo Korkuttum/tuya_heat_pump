@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP-01 IR Blaster Kartı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bir elektronik atölyesinin üretim föyü; net, ölçülü, teknik.
+   IDEA: kartın kendisi; yeşil lehim maskesi, altın pedler, beyaz serigrafi.
+   PICTURE: üstten bakış PCB yerleşimi, gerçek mm ölçeğinde, ESP-01 ve LED'ler kart kenarından taşar.
+   COLOUR and TYPE: koyu atölye zemini, maske yeşili, ped altını. IBM Plex Sans, kod için Plex Mono.
+   LAYOUT: başlık + büyük kart çizimi; ardından pinler, şema, BOM, notlar, ESPHome. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1311);--ink:light-dark(#141a17,#e6ece8);--mute:light-dark(#56615b,#9aa8a0);--line:light-dark(#dfe5e1,#25302b);--mask:#17653f;--gold:#d2a446;--acc:light-dark(#17653f,#5fcf92);--card:light-dark(#f4f7f5,#151c19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#0c110f;color:#eef3ef}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:700}
+.hero p{max-width:62ch;color:#b9c7bf;margin:0 0 20px;font-size:17px}
+.board{width:100%;height:auto;display:block;max-height:68vh}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#26332d;border:1px solid #26332d;margin-top:22px}
+.facts div{background:#0c110f;padding:14px 16px}.facts b{display:block;font-size:24px;color:var(--gold);white-space:nowrap}.facts span{color:#9fb0a7;font-size:14px}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;border-bottom:1px solid var(--line);padding:10px max(5vw,16px);background:var(--bg)}
+nav.scroll a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--card);outline:2px solid var(--acc)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+h2{font-size:32px;line-height:1.1;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 22px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{white-space:nowrap;font-weight:600}
+.tag{display:inline-block;padding:1px 8px;border-radius:5px;background:var(--card);border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.sch{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.sch svg{width:100%;height:auto;display:block}
+figure{margin:0}figcaption{color:var(--mute);font-size:14px;margin-top:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px}
+.note{border-top:2px solid var(--acc);padding-top:12px}.note h3{margin:0 0 6px;font-size:18px}.note p{margin:0;color:var(--mute)}
+pre{overflow-x:auto;background:#0c110f;color:#d9e4dd;padding:18px;border-radius:12px;font:13.5px/1.5 "IBM Plex Mono",monospace;margin:0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--bg);cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",monospace;font-size:.92em}
+html{scroll-padding-top:72px}
+ol li{margin-bottom:6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<h1>ESP-01 IR Blaster kartı</h1>
+<p>ESP-01 modülü doğrudan kartın 2×4 soketine takılır. Kartta 4 adet 940 nm IR LED (MOSFET sürücülü), kumanda kodlarını öğrenmek için bir IR alıcı ve I²C sıcaklık/nem sensörü var. Besleme USB-C 5V, yazılım ESPHome.</p>
+<figure>
+<svg class="board" id="pcb" viewBox="-8 -11 66 52" role="img" aria-label="50 x 32 mm kartın üstten görünüşü: ön kenarda 4 IR LED ve ortada IR alıcı, solda USB-C ve regülatör, ortada ESP-01 soketi, sol altta yarıkla ayrılmış sensör bölümü"></svg>
+<figcaption style="color:#9fb0a7">Önerilen yerleşim, üstten görünüş, 1 birim = 1 mm. ESP-01 anteni kartın alt kenarından dışarı taşar. Yollar henüz çizilmedi, yerleşim KiCad'de son hâlini alacak.</figcaption>
+</figure>
+<div class="facts">
+<div><b>50 × 32 mm</b><span>2 katman, 1.6 mm FR4</span></div>
+<div><b>5 V / USB-C</b><span>3.3 V AMS1117 regülatör</span></div>
+<div><b>~200 mA</b><span>IR darbe akımı (2 × 100 mA)</span></div>
+<div><b>4 pin</b><span>ESP-01'in tüm GPIO'ları kullanılıyor</span></div>
+</div>
+</div></header>
+
+<nav class="scroll" aria-label="Bölümler"><a href="#pinler">Pinler</a><a href="#sema">Şema</a><a href="#bom">Malzeme listesi</a><a href="#notlar">Tasarım notları</a><a href="#esphome">ESPHome</a><a href="#sonraki">Sonraki adımlar</a></nav>
+
+<section class="band" id="pinler"><div class="wrap">
+<h2>ESP-01'in 4 GPIO'su da kullanılıyor, boot güvenli</h2>
+<p class="lead">ESP-01'de yalnızca 4 GPIO var ve GPIO0 ile GPIO2 açılışta HIGH olmak zorunda. I²C hatları zaten pull-up ile HIGH durduğu için sensör bu iki pine konuldu. IR verici RX'e, IR alıcı TX'e bağlandı. Bu yüzden seri log kapalı, ilk yükleme modül karttan çıkarılarak yapılır.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>ESP-01 pini</th><th>Kart sinyali</th><th>Bağlantı</th><th>Neden bu pin</th></tr></thead>
+<tbody id="pins"></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="sema" style="padding-top:0"><div class="wrap">
+<h2>Şema</h2>
+<p class="lead">Beş blok var. Aynı adı taşıyan etiketler (5V, 3V3, SDA, SCL, IR_TX, IR_RX) birbirine bağlıdır.</p>
+<figure class="sch">
+<svg id="schem" viewBox="0 0 1080 640" role="img" aria-label="Devre şeması: USB-C ve AMS1117 güç bloğu, ESP-01 soketi, MOSFET sürücülü iki dizi IR LED, TSOP IR alıcı ve I2C sensör soketi"></svg>
+</figure>
+</div></section>
+
+<section class="band" id="bom" style="padding-top:0"><div class="wrap">
+<h2>Malzeme listesi</h2>
+<p class="lead">Pasifler 0805, LED dirençleri 1206. Hepsi elle lehimlenebilir. Toplam 30 parça.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Ref</th><th>Değer</th><th>Kılıf</th><th>Adet</th><th>Not</th></tr></thead>
+<tbody id="bomt"></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="notlar" style="padding-top:0"><div class="wrap">
+<h2>Tasarım notları</h2>
+<div class="grid2" id="notes"></div>
+</div></section>
+
+<section class="band" id="esphome" style="padding-top:0"><div class="wrap">
+<div class="bar"><h2 style="margin:0">ESPHome yapılandırması</h2><button id="cp" type="button">Kopyala</button></div>
+<p class="lead">Repodaki dosya: <code>hardware/ir_blaster/ir-blaster.yaml</code></p>
+<pre id="yaml"></pre>
+</div></section>
+
+<section class="band" id="sonraki" style="padding-top:0"><div class="wrap">
+<h2>Sonraki adımlar</h2>
+<ol>
+<li>Sensör modelini kesinleştir: AHT20 ya da SHT30 modülü. Modüllerin pin sırası farklıdır, J3 serigrafisi buna göre yazılacak.</li>
+<li>Şemayı KiCad'e aktar, yerleşimi buradaki çizime göre yap, yolları çiz (5V–LED–MOSFET hattı en az 0.6 mm).</li>
+<li>Alt katmanı tamamen GND yap. ESP-01 antenin altında ve yarığın etrafında bakır olmasın.</li>
+<li>DRC sonrası Gerber al ve JLCPCB/PCBWay'e gönder.</li>
+</ol>
+</div></section>
+
+<script>
+{
+const pins=[
+['GPIO0','SDA','J3 sensör, R5 4.7k → 3V3','Pull-up sayesinde açılışta HIGH kalır, boot bozulmaz'],
+['GPIO2','SCL','J3 sensör, R6 4.7k → 3V3','Aynı şekilde HIGH kalır'],
+['GPIO3 (RX)','IR_TX','R7 100 Ω → Q1 kapısı, R8 10k → GND','Strap pini değil, pull-down güvenli. LED açılışta yanmaz'],
+['GPIO1 (TX)','IR_RX','U2 çıkışı → R11 1k','TSOP çıkışı boşta HIGH. 1k, açılış logu ile çakışmada akımı sınırlar'],
+['CH_PD (EN)','EN','R3 10k → 3V3','Modül hep etkin'],
+['RST','RST','R4 10k → 3V3, SW1 → GND','Kartta reset butonu'],
+['VCC','3V3','U1 çıkışı, C4 100 µF + C5 100 nF','Wi-Fi anlık 300 mA çeker, büyük kondansatör şart'],
+['GND','GND','Ortak toprak','']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('pins').innerHTML=pins.map(r=>`<tr><td class="n">${esc(r[0])}</td><td><span class="tag">${esc(r[1])}</span></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
+
+const bom=[
+['J1','USB-C güç soketi (6 pin)','SMD/THT','1','Yalnız güç, CC1/CC2 pinli tip'],
+['R1, R2','5.1 kΩ','0805','2','CC pull-down, şarj cihazının 5V vermesi için gerekli'],
+['C1','100 µF / 10 V','Elektrolitik 6.3 mm','1','5V hattı, IR darbeleri için'],
+['C2','10 µF','0805','1','Regülatör girişi'],
+['U1','AMS1117-3.3','SOT-223','1','1 A LDO'],
+['C3','22 µF','0805 / tantal','1','Regülatör çıkışı (kararlılık için ≥22 µF)'],
+['C4','100 µF / 6.3 V','Elektrolitik 6.3 mm','1','3V3 hattı, Wi-Fi tepe akımı'],
+['C5','100 nF','0805','1','ESP-01 VCC dekuplaj'],
+['J2','2×4 dişi pin header','2.54 mm','1','ESP-01 / ESP-01S soketi'],
+['R3, R4','10 kΩ','0805','2','EN ve RST pull-up'],
+['SW1','Tact switch 6×6','THT','1','Reset'],
+['R5, R6','4.7 kΩ','0805','2','I²C pull-up'],
+['J3','1×4 dişi pin header','2.54 mm','1','AHT20 / SHT30 modülü'],
+['Q1','AO3400A','SOT-23','1','N-MOSFET, 3.3V kapı ile tam açılır'],
+['R7','100 Ω','0805','1','Kapı seri direnci'],
+['R8','10 kΩ','0805','1','Kapı pull-down'],
+['R9a, R9b','22 Ω','1206','2','Her LED dizisi için ~100 mA'],
+['D1–D4','IR LED 940 nm 5 mm','THT','4','TSAL6200 veya IR333; 90° bükülüp kenardan dışarı bakar'],
+['U2','TSOP38238 (veya VS1838B)','THT','1','38 kHz IR alıcı'],
+['R10','100 Ω','0805','1','Alıcı besleme filtresi'],
+['C6','4.7 µF','0805','1','Alıcı besleme filtresi'],
+['R11','1 kΩ','0805','1','Alıcı çıkışı → GPIO1 seri direnç']];
+document.getElementById('bomt').innerHTML=bom.map(r=>`<tr><td class="n">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td style="text-align:right">${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('');
+
+const notes=[
+['LED akımı','Her dizi 2 LED seri: 5V − 2×1.35V − 0.1V(MOSFET) = 2.2V, 22 Ω ile ~100 mA. Toplam 200 mA darbe; 38 kHz taşıyıcıda %50 doluluk ile ortalama akım düşük kalır. Daha uzun menzil için 15 Ω (~150 mA) da kullanılabilir.'],
+['Sensör ısıl yalıtımı','ESP-01 ve regülatör kartı 2–4 °C ısıtır. Sensör sol alt köşede, 1.2 mm frezelenmiş yarıkla ana karttan ayrıldı. Modül dik takılıp kartın dışında havada durmalı. Kalan sapma YAML\'daki offset ile düzeltilir.'],
+['Anten','ESP-01\'in PCB anteni kartın alt kenarından ~6 mm dışarı taşar. Antenin altına bakır, yol ya da parça koyma; kutu tasarımında da anten önünü metal kapatmasın.'],
+['IR yönü','4 LED 90° bükülerek ön kenardan dışarı bakar, dıştaki ikisi ±15° açıyla yelpaze yapar. Alıcı (U2) tam ortada, kumandayı karta tutarak kod öğrenilir.'],
+['Programlama','UART pinleri IR\'a ayrıldığı için ESP-01 karttan çıkarılıp USB-ESP01 adaptörüyle ilk kez yüklenir. Sonrası OTA. ESPHome\'da logger baud_rate: 0 olmalı.'],
+['Güç','USB-C\'de CC1/CC2 üzerindeki 5.1k dirençler olmadan C-C kablolu şarj cihazları 5V vermez. Kart toplam ~300 mA tepe çeker, her 5V/1A adaptör yeter.']];
+document.getElementById('notes').innerHTML=notes.map(n=>`<div class="note"><h3>${esc(n[0])}</h3><p>${esc(n[1])}</p></div>`).join('');
+
+const yaml=`esphome:
+  name: ir-blaster
+  friendly_name: IR Blaster
+
+esp8266:
+  board: esp01_1m
+
+logger:
+  baud_rate: 0          # GPIO1/GPIO3 IR için kullanılıyor
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "IR-Blaster Kurulum"
+
+captive_portal:
+
+i2c:
+  sda: GPIO0
+  scl: GPIO2
+  scan: true
+
+sensor:
+  - platform: aht10
+    variant: AHT20
+    temperature:
+      name: "Sıcaklık"
+    humidity:
+      name: "Nem"
+    update_interval: 30s
+
+remote_transmitter:
+  pin: GPIO3
+  carrier_duty_percent: 50%
+
+remote_receiver:
+  pin:
+    number: GPIO1
+    inverted: true
+  dump: all             # kumanda kodlarını öğrenmek için
+  tolerance: 25%`;
+document.getElementById('yaml').textContent=yaml;
+document.getElementById('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(yaml);e.target.textContent='Kopyalandı'}catch(_){e.target.textContent='Kopyalanamadı, elle seçin'}setTimeout(()=>e.target.textContent='Kopyala',2000)});
+
+/* ---------- PCB top view (mm) ---------- */
+const G='#d2a446',SK='#f2f4f1',MASK='#17653f',HB='#0c110f';
+let p='';
+p+=`<rect x="0" y="0" width="50" height="32" rx="1.2" fill="${MASK}" stroke="#2d8a5a" stroke-width=".25"/>`;
+p+=`<rect x="-0.6" y="25.9" width="15.6" height="1.2" rx=".6" fill="${HB}"/>`;
+const pad=(x,y,sq)=>sq?`<rect x="${x-.8}" y="${y-.8}" width="1.6" height="1.6" fill="${G}"/><circle cx="${x}" cy="${y}" r=".4" fill="${HB}"/>`:`<circle cx="${x}" cy="${y}" r=".8" fill="${G}"/><circle cx="${x}" cy="${y}" r=".4" fill="${HB}"/>`;
+const smd=(x,y,v,ref,lab,big)=>{const L=big?3.2:2,W=big?1.6:1.25,pw=big?.9:.7;let s='';if(v){s+=`<rect x="${x-W/2}" y="${y-L/2}" width="${W}" height="${pw}" fill="${G}"/><rect x="${x-W/2}" y="${y+L/2-pw}" width="${W}" height="${pw}" fill="${G}"/><rect x="${x-W/2-.25}" y="${y-L/2-.25}" width="${W+.5}" height="${L+.5}" fill="none" stroke="${SK}" stroke-width=".15"/>`}else{s+=`<rect x="${x-L/2}" y="${y-W/2}" width="${pw}" height="${W}" fill="${G}"/><rect x="${x+L/2-pw}" y="${y-W/2}" width="${pw}" height="${W}" fill="${G}"/><rect x="${x-L/2-.25}" y="${y-W/2-.25}" width="${L+.5}" height="${W+.5}" fill="none" stroke="${SK}" stroke-width=".15"/>`}const [tx,ty,an]=lab||[x,y-(v?1.9:1.3),'middle'];return s+`<text x="${tx}" y="${ty}" text-anchor="${an}" class="sk">${ref}</text>`};
+const elec=(x,y,ref)=>`<circle cx="${x}" cy="${y}" r="3.15" fill="none" stroke="${SK}" stroke-width=".18"/><path d="M${x-3.15} ${y+.8}A3.15 3.15 0 0 0 ${x+3.15} ${y+.8}Z" fill="${SK}" opacity=".35"/>${pad(x,y-1.25,true)}${pad(x,y+1.25)}<text x="${x}" y="${y-3.6}" text-anchor="middle" class="sk">${ref}</text>`;
+const led=(x,ref,ang)=>`<g transform="rotate(${ang} ${x} 0)"><path d="M${x-1.27} 1.8V-1.6M${x+1.27} 1.8V-1.6" stroke="#c9cdd1" stroke-width=".45"/><rect x="${x-2.9}" y="-8.6" width="5.8" height="7.2" rx=".4" fill="#3b3f72" opacity=".9"/><path d="M${x-2.5} -8.6Q${x} -11.2 ${x+2.5} -8.6" fill="#3b3f72" opacity=".9"/><rect x="${x-3.1}" y="-1.9" width="6.2" height=".7" fill="#3b3f72"/></g>${pad(x-1.27,1.8,true)}${pad(x+1.27,1.8)}<text x="${x}" y="4.4" text-anchor="middle" class="sk">${ref}</text>`;
+p+=`<style>.sk{font:1.25px "IBM Plex Sans",sans-serif;fill:${SK}}.ex{font:1.6px "IBM Plex Sans",sans-serif;fill:#c7d3cc}</style>`;
+// LEDs and receiver
+[[5,'D1',-15],[13,'D2',0],[37,'D3',0],[45,'D4',15]].forEach(([x,r,a])=>p+=led(x,r,a));
+p+=`<path d="M22.46 1.8V-1M25 1.8V-1M27.54 1.8V-1" stroke="#c9cdd1" stroke-width=".4"/><rect x="22" y="-6.8" width="6" height="5.8" rx=".5" fill="#1b1b1f"/><circle cx="25" cy="-4" r="1.6" fill="#2b2b33"/>${pad(22.46,1.8,true)}${pad(25,1.8)}${pad(27.54,1.8)}<text x="25" y="4.4" text-anchor="middle" class="sk">U2</text>`;
+// USB-C
+p+=`<rect x="-1.2" y="12" width="8.7" height="9" rx=".8" fill="#b9bec7"/><rect x="-1.2" y="14.3" width="1.6" height="4.4" rx=".5" fill="#2a2d31"/><text x="3.6" y="16.9" text-anchor="middle" class="sk" style="fill:#25292d">USB-C</text><text x="3.6" y="18.6" text-anchor="middle" class="sk" style="fill:#25292d">J1</text>`;
+p+=smd(9.5,13.6,1,'R1',[9.5,11.9,'middle'])+smd(9.5,19.4,1,'R2',[9.5,21.9,'middle']);
+// LDO
+p+=`<rect x="14.5" y="8.4" width="3" height="2.2" fill="${G}"/>`;[13.7,16,18.3].forEach(x=>p+=`<rect x="${x-.4}" y="15.2" width=".8" height="1.5" fill="${G}"/>`);
+p+=`<rect x="12.75" y="11.2" width="6.5" height="3.6" fill="none" stroke="${SK}" stroke-width=".18"/><text x="16" y="13.5" text-anchor="middle" class="sk">U1</text>`;
+p+=smd(13,18.6,0,'C2',[13,20.9,'middle'])+smd(18.6,18.6,0,'C3',[18.6,20.9,'middle']);
+p+=elec(21,23.3,'C4')+elec(45,11,'C1');
+p+=smd(23.5,15.3,1,'C5',[22.4,15.6,'end']);
+// I2C pullups, sensor
+p+=smd(4,24,0,'R5',[4,22.6,'middle'])+smd(9,24,0,'R6',[9,22.6,'middle']);
+[4,6.54,9.08,11.62].forEach((x,i)=>p+=pad(x,29.6,i===0));
+p+=`<rect x="2.6" y="28.3" width="10.4" height="2.6" fill="none" stroke="${SK}" stroke-width=".15"/><text x="13.6" y="30" class="sk">J3</text><text x="7.8" y="32" text-anchor="middle" class="sk" style="font-size:1px">VCC GND SCL SDA</text>`;
+// ESP-01 header + module overlay
+const hx=[29.19,31.73,34.27,36.81],hy=[16,18.54];
+hx.forEach((x,i)=>hy.forEach((y,j)=>p+=pad(x,y,i===0&&j===0)));
+p+=`<rect x="27.9" y="14.7" width="10.2" height="5.1" fill="none" stroke="${SK}" stroke-width=".15"/><text x="33" y="14" text-anchor="middle" class="sk">J2</text>`;
+p+=`<rect x="25.85" y="12.8" width="14.3" height="24.8" rx=".5" fill="#10161a" opacity=".55" stroke="#8fa0aa" stroke-width=".2" stroke-dasharray=".8 .5"/>`;
+p+=`<path d="M27.6 36.4V33.2H29.6V36.4H31.6V33.2H33.6V36.4H35.6V33.2H37.6V36.4H38.6" fill="none" stroke="${G}" stroke-width=".35" opacity=".85"/>`;
+p+=`<text x="33" y="24.6" text-anchor="middle" class="ex">ESP-01</text><text x="33" y="26.5" text-anchor="middle" class="sk" style="fill:#c7d3cc">sokete takılı</text><text x="33" y="31.2" text-anchor="middle" class="sk" style="fill:#c7d3cc">anten</text>`;
+// MOSFET + driver
+p+=`<rect x="31.6" y="5.3" width="2.8" height="1.4" fill="none" stroke="${SK}" stroke-width=".15"/><rect x="32.6" y="4.1" width=".8" height="1" fill="${G}"/><rect x="31.65" y="6.9" width=".8" height="1" fill="${G}"/><rect x="33.55" y="6.9" width=".8" height="1" fill="${G}"/><text x="35" y="6.6" class="sk">Q1</text>`;
+p+=smd(29.5,6.4,1,'R7',[28.2,6.7,'end'])+smd(33,10,0,'R8',[35,10.4,'start']);
+p+=smd(9,6.2,0,'R9a',[9,8.6,'middle'],1)+smd(41,6.2,0,'R9b',[41,8.6,'middle'],1);
+p+=smd(20.5,5.5,0,'R10',[20.5,4.1,'middle'])+smd(20.5,8.6,0,'C6',[22.1,9,'start'])+smd(26.5,9.6,0,'R11',[26.5,11.6,'middle']);
+// reset switch + EN/RST pullups
+p+=smd(43.5,18.8,1,'R3',[43.5,16.6,'middle'])+smd(46.5,18.8,1,'R4',[46.5,16.6,'middle']);
+p+=`<rect x="42.5" y="23" width="6" height="6" rx=".4" fill="none" stroke="${SK}" stroke-width=".18"/><circle cx="45.5" cy="26" r="1.7" fill="#2a2d31"/>${pad(42.9,23.4)}${pad(48.1,23.4)}${pad(42.9,28.6)}${pad(48.1,28.6)}<text x="45.5" y="30.6" text-anchor="middle" class="sk">SW1 RESET</text>`;
+// external callouts
+p+=`<text x="25" y="-9.4" text-anchor="middle" class="ex">IR LED'ler ve alıcı ön kenardan dışarı bakar</text>`;
+p+=`<text x="7.5" y="35" text-anchor="middle" class="ex">yarık: sensör ısıl yalıtımı</text>`;
+p+=`<text x="49.5" y="39.6" text-anchor="end" class="ex">50 × 32 mm</text>`;
+document.getElementById('pcb').innerHTML=p;
+
+/* ---------- Schematic ---------- */
+const ACC='#1f8f55';
+let s=`<defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6Z" fill="currentColor"/></marker></defs>`;
+const st=`stroke="currentColor" stroke-width="1.6" fill="none"`;
+const T=(x,y,t,a='middle',sz=12,w=400,c='currentColor')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${sz}" font-weight="${w}" fill="${c}" font-family="IBM Plex Sans,sans-serif">${t}</text>`;
+const W=(...pts)=>{let d='M'+pts[0]+' '+pts[1];for(let i=2;i<pts.length;i+=2)d+='L'+pts[i]+' '+pts[i+1];return `<path d="${d}" ${st}/>`};
+const D=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="currentColor"/>`;
+const gnd=(x,y)=>`<path d="M${x} ${y}v8M${x-10} ${y+8}h20M${x-6} ${y+12}h12M${x-2} ${y+16}h4" ${st}/>`;
+const pwr=(x,y,n,c)=>`<path d="M${x} ${y}v-12M${x-10} ${y-12}h20" stroke="${c||ACC}" stroke-width="2" fill="none"/>`+T(x,y-17,n,'middle',12,700,c||ACC);
+const lbl=(x,y,n,dir)=>{const w=n.length*7.6+14,x2=dir>0?x+w:x-w;return `<path d="M${x} ${y}L${x+dir*6} ${y-9}H${x2}V${y+9}H${x+dir*6}Z" fill="none" stroke="${ACC}" stroke-width="1.4"/>`+T((x+x2)/2+dir*3,y+4,n,'middle',11,700,ACC)};
+// vertical two-terminal parts between (x,y1)-(x,y2)
+const R=(x,y1,y2,ref,val,side=1)=>{const m=(y1+y2)/2;return W(x,y1,x,m-14)+W(x,m+14,x,y2)+`<rect x="${x-6}" y="${m-14}" width="12" height="28" ${st}/>`+T(x+side*12,m-2,ref,side>0?'start':'end',12,700)+T(x+side*12,m+12,val,side>0?'start':'end',11)};
+const RH=(x1,x2,y,ref,val)=>{const m=(x1+x2)/2;return W(x1,y,m-14,y)+W(m+14,y,x2,y)+`<rect x="${m-14}" y="${y-6}" width="28" height="12" ${st}/>`+T(m,y-11,ref+' '+val,'middle',12,700)};
+const C=(x,y1,y2,ref,val,pol,side=1)=>{const m=(y1+y2)/2;return W(x,y1,x,m-4)+W(x,m+4,x,y2)+`<path d="M${x-12} ${m-4}h24" ${st}/>`+(pol?`<path d="M${x-12} ${m+6}Q${x} ${m+1} ${x+12} ${m+6}" ${st}/>`+T(x-16,m-6,'+','middle',12,700):`<path d="M${x-12} ${m+4}h24" ${st}/>`)+T(x+side*16,m-2,ref,side>0?'start':'end',12,700)+T(x+side*16,m+12,val,side>0?'start':'end',11)};
+const LED=(x,y1,y2,ref)=>{const m=(y1+y2)/2;return W(x,y1,x,m-9)+W(x,m+9,x,y2)+`<path d="M${x-10} ${m-9}h20l-10 17z" ${st}/><path d="M${x-10} ${m+9}h20" ${st}/><path d="M${x+13} ${m-4}l10 -7M${x+13} ${m+4}l10 -7" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar)"/>`+T(x-14,m+4,ref,'end',12,700)};
+const box=(x,y,w,h,ref,name)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" ${st}/>`+T(x+w/2,y-8,ref+' '+name,'middle',12,700);
+const pinL=(x,y,t)=>T(x+6,y+4,t,'start',11);const pinR=(x,y,t)=>T(x-6,y+4,t,'end',11);
+const head=(x,y,t)=>T(x,y,t,'start',14,700,'currentColor');
+// block frames
+const frame=(x,y,w,h,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="5 5"/>`+T(x+12,y+20,t,'start',13,700);
+s+=frame(10,10,550,300,'Güç')+frame(580,10,490,300,'ESP-01 soketi')+frame(10,330,470,300,'IR verici')+frame(500,330,320,300,'IR alıcı')+frame(840,330,230,300,'Sıcaklık / nem');
+// Power
+s+=box(40,60,100,120,'J1','USB-C')+pinR(140,80,'VBUS')+T(52,172,'GND','middle',11)+T(95,172,'CC1','middle',11)+T(130,172,'CC2','middle',11);
+s+=W(140,80,300,80)+W(52,180,52,250)+gnd(52,250);
+s+=R(95,180,250,'R1','5.1k',-1)+gnd(95,250)+R(130,180,250,'R2','5.1k',1)+gnd(130,250);
+s+=D(185,80)+C(185,80,160,'C1','100µ',1)+gnd(185,160)+D(240,80)+C(240,80,160,'C2','10µ',0)+gnd(240,160)+pwr(270,80,'5V')+D(270,80);
+s+=box(300,60,80,60,'U1','AMS1117')+pinL(300,80,'IN')+pinR(380,80,'OUT')+T(340,114,'GND','middle',11)+W(340,120,340,160)+gnd(340,160);
+s+=W(380,80,520,80)+D(420,80)+C(420,80,160,'C3','22µ',0,-1)+gnd(420,160)+D(470,80)+C(470,80,160,'C4','100µ',1)+gnd(470,160)+pwr(510,80,'3V3')+D(510,80);
+// ESP-01
+s+=box(770,60,120,180,'J2','ESP-01');
+[['VCC',70,'8'],['CH_PD',120,'4'],['RST',160,'6'],['GND',220,'1']].forEach(([n,y])=>s+=pinL(770,y,n)+W(770,y,750,y));
+[['GPIO0',90,'SDA'],['GPIO2',125,'SCL'],['GPIO3 RX',160,'IR_TX'],['GPIO1 TX',195,'IR_RX']].forEach(([n,y,l])=>s+=pinR(890,y,n)+W(890,y,940,y)+lbl(940,y,l,1));
+s+=W(750,70,620,70)+pwr(660,70,'3V3')+D(660,70)+D(700,70)+D(630,70)+C(630,70,140,'C5','100n',0,-1)+gnd(630,140);
+s+=R(700,70,120,'R3','10k',1)+W(700,120,750,120)+D(700,120);
+s+=R(680,70,160,'',' ',-1)+D(680,70);
+s+=T(668,118,'R4','end',12,700)+T(668,132,'10k','end',11)+W(680,160,750,160)+D(680,160)+D(730,160);
+s+=`<circle cx="730" cy="178" r="3" ${st}/><circle cx="730" cy="204" r="3" ${st}/><path d="M733 180L746 198" ${st}/>`+W(730,160,730,175)+W(730,207,730,220)+T(752,196,'SW1','start',12,700);
+s+=D(730,220)+W(750,220,730,220)+W(730,220,730,250)+gnd(730,250);
+// IR TX
+s+=pwr(140,385,'5V')+W(100,385,190,385)+D(140,385);
+s+=R(100,385,435,'R9a','22Ω',-1)+LED(100,435,480,'D1')+LED(100,480,525,'D2');
+s+=R(190,385,435,'R9b','22Ω',1)+LED(190,435,480,'D3')+LED(190,480,525,'D4');
+s+=W(100,525,100,545,370,545)+W(190,525,190,545)+D(190,545);
+const qx=370,qy=575;
+s+=W(qx,545,qx,qy-11,qx-8,qy-11)+W(qx-8,qy+11,qx,qy+11,qx,qy+30)+gnd(qx,qy+30)+`<path d="M${qx-14} ${qy-15}v30M${qx-8} ${qy-17}v8M${qx-8} ${qy-4}v8M${qx-8} ${qy+9}v8" ${st}/>`+W(qx-8,qy,qx,qy,qx,qy+11)+`<path d="M${qx-7} ${qy}l6 -4v8z" fill="currentColor"/>`+T(qx+10,qy-2,'Q1','start',12,700)+T(qx+10,qy+12,'AO3400A','start',11);
+s+=W(qx-14,qy,qx-40,qy)+D(qx-40,qy)+R(qx-40,qy,qy+40,'R8','10k',-1)+gnd(qx-40,qy+40);
+s+=RH(qx-110,qx-40,qy,'R7','100Ω')+lbl(qx-110,qy,'IR_TX',-1);
+// IR RX
+s+=box(590,410,90,90,'U2','TSOP38238')+pinR(680,425,'VS')+pinL(590,470,'GND')+T(635,494,'OUT','middle',11);
+s+=W(680,425,780,425)+D(740,425)+C(740,425,490,'C6','4.7µ',0,1)+gnd(740,490)+R(780,365,425,'R10','100Ω',1)+pwr(780,365,'3V3');
+s+=W(590,470,560,470,560,490)+gnd(560,490);
+s+=W(635,500,635,560)+RH(635,705,560,'R11','1k')+lbl(705,560,'IR_RX',1);
+// Sensor
+s+=box(990,410,60,140,'J3','sensör')+[['VCC',430],['GND',465],['SCL',500],['SDA',535]].map(([n,y])=>pinL(990,y,n)).join('');
+s+=W(990,430,960,430)+pwr(960,430,'3V3')+W(990,465,960,465,960,470)+gnd(960,470);
+s+=W(990,500,950,500)+lbl(950,500,'SCL',-1)+W(990,535,950,535)+lbl(950,535,'SDA',-1);
+s+=W(865,400,895,400)+pwr(880,400,'3V3')+D(865,400)+D(895,400);
+s+=R(865,400,460,'R5','4.7k',-1)+W(865,460,865,595)+lbl(865,595,'SDA',1);
+s+=R(895,400,460,'',' ',1)+W(895,460,895,565)+lbl(895,565,'SCL',1)+T(903,420,'R6','start',12,700)+T(903,434,'4.7k','start',11);
+document.getElementById('schem').innerHTML=s;
+}
+</script>
+</body>
+</html>
