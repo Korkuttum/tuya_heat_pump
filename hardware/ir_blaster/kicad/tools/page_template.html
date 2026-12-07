@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IR Blaster Kartı 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bir donanım ürününün tanıtım ve üretim föyü; sakin, kesin, teknik.
+   IDEA: stüdyo masasında duran bitmiş kart; döndürülüp her parçası incelenebilir.
+   PICTURE: KiCad'den gelen gerçek bakır/maske/serigrafi katmanlarıyla kaplanmış 3D kart, ilk ekranın çoğu.
+   COLOUR and TYPE: koyu stüdyo zemini, lehim maskesi yeşili, ENIG altını. IBM Plex Sans, kod için Plex Mono.
+   LAYOUT: başlık, büyük 3D sahne ve kontroller; ardından özellikler, şema, malzeme listesi, ESPHome. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f5,#0d110f);--ink:light-dark(#121815,#e5ebe7);--mute:light-dark(#57625c,#9aa8a0);--line:light-dark(#dde3df,#232d28);--card:light-dark(#ffffff,#141a17);--acc:light-dark(#1d6b3f,#5cc48b);--gold:#d9ad55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#0b0e0d;color:#eef2ef;padding-bottom:28px}
+.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.hero p{color:#b7c4bd;max-width:66ch;margin:0 0 18px;font-size:17px}
+.stage{position:relative;height:clamp(420px,68vh,760px);border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#2a312d 0%,#121614 55%,#090b0a 100%)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.tools{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.tools button{pointer-events:auto}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #3a4540;background:rgba(15,20,18,.78);color:#e9efeb;cursor:pointer;backdrop-filter:blur(6px)}
+button[aria-pressed=true]{background:#1d6b3f;border-color:#2f8a52}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.info{position:absolute;top:12px;right:12px;width:min(300px,calc(100% - 24px));background:rgba(12,16,14,.86);border:1px solid #2c3631;border-radius:12px;padding:14px 16px;backdrop-filter:blur(8px);font-size:14px}
+.info b{font-size:18px;color:#fff}.info .v{color:var(--gold);font-weight:600}.info p{margin:6px 0 0;color:#c3cec8}
+.hint{position:absolute;top:12px;left:14px;color:#8f9e96;font-size:13px}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#9fb0a7;font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:#222b27;border:1px solid #222b27;margin-top:18px;border-radius:12px;overflow:hidden}
+.facts div{background:#0b0e0d;padding:14px 16px}.facts b{display:block;font-size:22px;color:var(--gold);white-space:nowrap}.facts span{color:#9fb0a7;font-size:14px}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;border-bottom:1px solid var(--line);padding:10px max(5vw,16px);background:var(--bg)}
+nav.scroll a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--card);outline:2px solid var(--acc)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+h2{font-size:32px;line-height:1.1;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mute);max-width:72ch;margin:0 0 22px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px}
+.note{border-top:2px solid var(--acc);padding-top:12px}.note h3{margin:0 0 6px;font-size:18px}.note p{margin:0;color:var(--mute)}
+.sch{background:#f5f4ef;border:1px solid var(--line);border-radius:12px;overflow:auto}
+.sch img{display:block;width:100%;min-width:1000px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n{font-weight:600}td.q{text-align:right;white-space:nowrap}
+pre{overflow-x:auto;background:#0b0e0d;color:#d9e4dd;padding:18px;border-radius:12px;font:13.5px/1.5 "IBM Plex Mono",monospace;margin:0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.btn2{background:var(--acc);border-color:var(--acc);color:#fff}
+.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",monospace;font-size:.92em}
+html{scroll-padding-top:72px}
+ul.files{padding-left:20px}ul.files li{margin-bottom:6px}
+@media(max-width:600px){.info{top:10px;left:10px;right:10px;width:auto;padding:9px 12px;font-size:13px}.info b{font-size:15px}.info p{margin-top:3px}.hint{display:none}.stage{height:520px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<h1>IR Blaster kartı: yuvarlak, 8 LED, 360°</h1>
+<p>KiCad'de çizilip yolları atılmış gerçek kart. Kartı fareyle ya da parmağınla döndürebilirsin; bir parçaya tıklayınca ne işe yaradığı görünür. ESP-01 modülünü gizleyip altındaki parçaları da görebilirsin.</p>
+<div class="stage" id="stage">
+<div class="load" id="load">3D sahne yükleniyor…</div>
+<div class="hint">Sürükle: döndür · Kaydır: yakınlaştır · Tıkla: parça bilgisi</div>
+<div class="info" id="info"><b>Parça seç</b><p>Kart üzerindeki herhangi bir parçaya tıkla.</p></div>
+<div class="tools">
+<button type="button" id="vTop">Üstten</button>
+<button type="button" id="vIso">Perspektif</button>
+<button type="button" id="vBot">Alttan</button>
+<button type="button" id="tMod" aria-pressed="true">ESP-01 modülü</button>
+<button type="button" id="tRot" aria-pressed="false">Döndür</button>
+</div>
+</div>
+<div class="facts" id="facts"></div>
+</div></header>
+
+<nav class="scroll" aria-label="Bölümler"><a href="#ozet">Tasarım</a><a href="#sema">Şema</a><a href="#bom">Malzeme listesi</a><a href="#dosyalar">Dosyalar</a><a href="#esphome">ESPHome</a></nav>
+
+<section class="band" id="ozet"><div class="wrap">
+<h2>İlk taslaktan neler değişti</h2>
+<p class="lead">Kart ürün gibi tasarlandı: tamamen SMD dizgiye uygun, tek yüze parça, fabrikada pick-and-place ile dizilebilir. Sadece LED'ler, IR alıcı ve ESP-01 soketi delikli (THT).</p>
+<div class="grid2">
+<div class="note"><h3>Yuvarlak, Ø60 mm</h3><p>8 adet 940 nm TSAL6400 LED kenar boyunca dışa bakıyor (±25° ışın), birlikte 360° kapsıyor. Montaj için 3 adet M2.5 delik var.</p></div>
+<div class="note"><h3>4 kat daha güçlü verici</h3><p>4 dizi × 2 LED, her dizide 10 Ω ile ~190 mA tepe akım; toplam ~760 mA darbe. Darbeleri 220 µF düşük ESR kondansatör karşılıyor, böylece USB hattı dalgalanmıyor.</p></div>
+<div class="note"><h3>Korumalı güç girişi</h3><p>USB-C (16 pin, 5.1k CC dirençleri ile her şarj aletinde 5V), 1.5 A sıfırlanabilir sigorta ve TVS diyot. AMS1117 yerine düşük düşümlü AP2112K-3.3 LDO kullanıldı.</p></div>
+<div class="note"><h3>Hassas sensör</h3><p>SHT40 (±0.2 °C, ±1.8 %RH) kartın kenarında; frezelenmiş yarıkla ESP-01'in ve LDO'nun ısısından ayrıldı, altında bakır dolgu yok.</p></div>
+<div class="note"><h3>Anten serbest</h3><p>ESP-01 anteninin altında iki katta da bakır, yol ve via yasak; Wi-Fi menzili korunuyor.</p></div>
+<div class="note"><h3>Doğrulanmış</h3><p id="drcnote">Şema ve PCB aynı tasarım dosyasından üretildi; netlist birebir eşleşiyor.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="sema" style="padding-top:0"><div class="wrap">
+<h2>Şema</h2>
+<p class="lead">KiCad şeması. Aynı adı taşıyan etiketler birbirine bağlıdır. Telefonda yana kaydırılabilir.</p>
+<div class="sch"><img src="__SCHEMATIC__" alt="IR blaster devre şeması: USB-C güç girişi, AP2112K regülatör, ESP-01 soketi, MOSFET sürücülü 8 IR LED, TSOP38238 alıcı ve SHT40 sensör"></div>
+</div></section>
+
+<section class="band" id="bom" style="padding-top:0"><div class="wrap">
+<h2>Malzeme listesi</h2>
+<p class="lead" id="bomlead"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Referans</th><th>Değer</th><th>Kılıf</th><th>Üretici parça no</th><th>Adet</th></tr></thead><tbody id="bomt"></tbody></table></div>
+</div></section>
+
+<section class="band" id="dosyalar" style="padding-top:0"><div class="wrap">
+<h2>Proje dosyaları</h2>
+<p class="lead">Hepsi repoda, <code>hardware/ir_blaster/kicad/</code> altında. KiCad 7 ile üretildi, KiCad 8 ve 9'da açılır.</p>
+<ul class="files">
+<li><code>ir_blaster.kicad_pro / .kicad_sch / .kicad_pcb</code>: KiCad projesi, şema ve yolları çizilmiş kart</li>
+<li><code>ir_blaster.kicad_sym, ir_blaster.pretty/</code>: ESP-01 sembolü ve soket footprint'i</li>
+<li><code>tools/design.py</code>: tek kaynak; parçalar, kılıflar, bağlantılar</li>
+<li><code>tools/build.sh</code>: şema → yerleşim → otomatik yol (Freerouting) → DRC, tek komutla</li>
+<li><code>drc_report.txt</code>: son DRC raporu</li>
+</ul>
+</div></section>
+
+<section class="band" id="esphome" style="padding-top:0"><div class="wrap">
+<div class="bar"><h2 style="margin:0">ESPHome</h2><button type="button" class="btn2" id="cp">Kopyala</button></div>
+<p class="lead">Pinler ilk taslakla aynı. SHT40 için <code>sht4x</code> platformu kullanılır.</p>
+<pre id="yaml"></pre>
+</div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const D=/*__DATA__*/null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---------- static content ---------- */
+const nParts=D.bom.reduce((a,b)=>a+b.qty,0);
+$('facts').innerHTML=[['Ø60 mm','2 katman, 1.6 mm FR4, ENIG'],['8 × 940 nm','~190 mA/dizi, 360° kapsama'],['USB-C 5V','sigorta + TVS korumalı'],[nParts+' parça','tek yüz dizgi'],[D.drc.unconnected_items+' açık bağlantı','DRC: '+D.drc.clearance+' boşluk hatası']].map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
+$('drcnote').textContent=`Şema ve PCB aynı tasarım dosyasından üretildi. ${D.tracks} yol parçası ve ${D.vias} via ile tüm bağlantılar çizildi; DRC'de ${D.drc.unconnected_items} açık bağlantı, ${D.drc.clearance} boşluk hatası, ${D.drc.courtyards_overlap} parça çakışması var.`;
+$('bomlead').textContent=`${D.bom.length} farklı kalem, toplam ${nParts} parça (montaj delikleri hariç).`;
+$('bomt').innerHTML=D.bom.map(r=>`<tr><td class="n">${esc(r.refs)}</td><td>${esc(r.value)}</td><td>${esc(r.fp.replace(/_\d+Metric/,''))}</td><td>${esc(r.mpn)}</td><td class="q">${r.qty}</td></tr>`).join('');
+const yaml=`esphome:
+  name: ir-blaster
+  friendly_name: IR Blaster
+
+esp8266:
+  board: esp01_1m
+
+logger:
+  baud_rate: 0          # GPIO1/GPIO3 IR için kullanılıyor
+
+api:
+ota:
+  - platform: esphome
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+i2c:
+  sda: GPIO0
+  scl: GPIO2
+
+sensor:
+  - platform: sht4x
+    temperature:
+      name: "Sıcaklık"
+    humidity:
+      name: "Nem"
+    update_interval: 30s
+
+remote_transmitter:
+  pin: GPIO3            # Q1 kapısı, 8 LED
+  carrier_duty_percent: 50%
+
+remote_receiver:
+  pin:
+    number: GPIO1       # TSOP38238
+    inverted: true
+  dump: all`;
+$('yaml').textContent=yaml;
+$('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(yaml);e.target.textContent='Kopyalandı'}catch(_){e.target.textContent='Kopyalanamadı'}setTimeout(()=>e.target.textContent='Kopyala',2000)});
+
+/* ---------- 3D ---------- */
+const DESC={J1:'USB-C güç girişi (16 pin). 5.1k CC dirençleriyle her USB-C şarj aleti 5V verir.',F1:'1.5 A sıfırlanabilir sigorta: kısa devrede kartı ve adaptörü korur.',D1:'TVS diyot: USB hattındaki ESD ve aşırı gerilim darbelerini söndürür.',C1:'220 µF düşük ESR: IR LED darbelerini (760 mA) karşılayan 5V rezervuarı.',C2:'Regülatör giriş kondansatörü.',U1:'AP2112K-3.3: 600 mA, düşük düşümlü 3.3V regülatör.',C3:'Regülatör çıkış kondansatörü.',C4:'100 µF: ESP-01 Wi-Fi tepe akımları için 3.3V rezervuarı (modülün altında).',C5:'ESP-01 besleme dekuplajı.',J2:'ESP-01 / ESP-01S soketi (2×4, 2.54 mm). Modül takılıp çıkarılabilir.',R1:'CC1 5.1k: USB-C kaynağına 5V istendiğini bildirir.',R2:'CC2 5.1k.',R3:'CH_PD (EN) pull-up.',R4:'RST pull-up.',SW1:'Reset butonu.',Q1:'AO3400A N-MOSFET: 8 LED\'i GPIO3 ile anahtarlar.',R5:'MOSFET kapı direnci (100 Ω).',R6:'Kapı pull-down: açılışta LED\'ler kapalı kalır.',U2:'TSOP38238 38 kHz IR alıcı: kumanda kodlarını öğrenmek için.',R11:'Alıcı besleme filtresi (100 Ω).',C6:'Alıcı besleme filtresi (4.7 µF).',R12:'Alıcı çıkışı seri direnç (GPIO1 açılış logu ile çakışmaya karşı).',U3:'SHT40 sıcaklık/nem sensörü (I²C). Yarıkla ısıl olarak ayrılmış.',C7:'Sensör dekuplajı.',R13:'I²C SDA pull-up (GPIO0 açılışta HIGH).',R14:'I²C SCL pull-up (GPIO2 açılışta HIGH).'};
+for(let i=7;i<=10;i++)DESC['R'+i]=`LED dizisi ${i-6} akım direnci: (5V − 2×1.5V − 0.1V) / 10 Ω ≈ 190 mA.`;
+for(let i=2;i<=9;i++)DESC['D'+i]=`TSAL6400 940 nm IR LED, dizi ${Math.floor((i-2)/2)+1}. ±25° ışın açısı.`;
+
+const stage=$('stage');
+if(!window.THREE){$('load').textContent='3D kütüphanesi yüklenemedi.';}
+else try{
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,1,1000);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.minDistance=35;controls.maxDistance=260;controls.target.set(0,3,0);controls.autoRotateSpeed=1.2;
+
+// studio environment for metals
+const pm=new THREE.PMREMGenerator(renderer);
+const es=new THREE.Scene();
+es.add(new THREE.Mesh(new THREE.BoxGeometry(200,200,200),new THREE.MeshBasicMaterial({color:0x1c201e,side:THREE.BackSide})));
+[[0,90,0,120,120],[90,30,40,40,80],[-90,40,-30,40,80],[0,30,-95,90,40]].forEach(([x,y,z,w,h])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(1.6,1.6,1.6),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)});
+scene.environment=pm.fromScene(es,0.04).texture;
+
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x1a2019,0.35));
+const sun=new THREE.DirectionalLight(0xfff6ea,1.25);sun.position.set(35,95,45);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:10,far:250});sun.shadow.bias=-0.0004;scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.ShadowMaterial({opacity:.38}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;scene.add(ground);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:0},o));
+const mat={black:M(0x161616,{roughness:.45}),plastic:M(0x1b1b1d,{roughness:.35}),tin:M(0xcfd2d6,{metalness:1,roughness:.32}),gold:M(0xe0b45b,{metalness:1,roughness:.28}),alu:M(0xe9ebee,{metalness:.85,roughness:.22}),cap:M(0xb58c5a,{roughness:.6}),fuse:M(0xb9a441,{roughness:.5}),beige:M(0xd8d3c5,{roughness:.5}),
+led:new THREE.MeshPhysicalMaterial({color:0x140f1c,roughness:.18,clearcoat:.6,clearcoatRoughness:.15,metalness:0,envMapIntensity:.5}),
+modpcb:M(0x0d2459,{roughness:.55}),silk:M(0xf0f0ea),dark:M(0x070808,{roughness:.9})};
+
+const R=D.r,TH=1.6;
+// board shape with mounting holes and the sensor slot
+const shape=new THREE.Shape();shape.absarc(0,0,R,0,Math.PI*2,false);
+D.fps.filter(f=>/^H\d/.test(f.ref)).forEach(f=>{const h=new THREE.Path();h.absarc(f.x,-f.y,1.35,0,Math.PI*2,true);shape.holes.push(h)});
+{const [sx,y0,y1,hw]=D.slot;const h=new THREE.Path();h.moveTo(sx-hw,-y0);h.absarc(sx,-y0,hw,Math.PI,0,true);h.lineTo(sx+hw,-y1);h.absarc(sx,-y1,hw,0,Math.PI,true);h.lineTo(sx-hw,-y0);shape.holes.push(h)}
+const board=new THREE.Group();scene.add(board);
+const edge=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:TH,bevelEnabled:false,curveSegments:120}),[M(0x0f4a2a),M(0x2a3526,{roughness:.8})]);
+edge.rotation.x=-Math.PI/2;edge.castShadow=true;edge.receiveShadow=true;board.add(edge);
+
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+async function faceTextures(side){
+  const W=2048,H=Math.round(W*D.h/D.w);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#0f4a2a';g.fillRect(0,0,W,H);
+  const m=document.createElement('canvas');m.width=W;m.height=H;const gm=m.getContext('2d');
+  gm.fillStyle='#000';gm.fillRect(0,0,W,H);
+  for(const l of ['Cu','Mask','SilkS']){const im=await loadImg(D.layers[side+'.'+l]);g.drawImage(im,0,0,W,H);
+    if(l==='Mask'){const t=document.createElement('canvas');t.width=W;t.height=H;const gt=t.getContext('2d');gt.drawImage(im,0,0,W,H);gt.globalCompositeOperation='source-in';gt.fillStyle='#fff';gt.fillRect(0,0,W,H);gm.drawImage(t,0,0)}
+    if(l==='SilkS'){gm.globalCompositeOperation='destination-out';gm.drawImage(im,0,0,W,H);gm.globalCompositeOperation='source-over'}}
+  const mk=cv=>{const t=new THREE.CanvasTexture(cv);t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.repeat.set(1/D.w,1/D.h);t.offset.set((D.cx-D.x0)/D.w,(D.h-D.cy+D.y0)/D.h);return t};
+  const map=mk(c);map.encoding=THREE.sRGBEncoding;
+  return new THREE.MeshStandardMaterial({map,metalnessMap:mk(m),metalness:1,roughness:.5,envMapIntensity:.7,side:THREE.DoubleSide});
+}
+const faceGeo=new THREE.ShapeGeometry(shape,120);
+
+/* ---------- parts ---------- */
+const box=(g,m,w,h,d,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+const cylZ=(g,m,r,len,x,y,z,seg=32)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+const cylY=(g,m,r,h,x,y,z,seg=40)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);o.position.set(x,y+h/2,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+const SMD={'0603':[1.6,.8,.5],'0805':[2,1.25,.6],'1206':[3.2,1.6,.6]};
+function chip(g,size,body,hgt){const [L,W,Hh]=SMD[size];const h=hgt||Hh;const e=Math.min(.4,L*.2);box(g,body,L-2*e,h,W,0,0,0);box(g,mat.tin,e,h,W,-(L-e)/2,0,0);box(g,mat.tin,e,h,W,(L-e)/2,0,0)}
+function sot(g,pads,bw,bd){box(g,mat.black,bw,1.0,bd,0,.08,0);pads.forEach(([x,z])=>box(g,mat.tin,Math.abs(x)-bw/2+.25,.15,.4,Math.sign(x)*(bw/2+(Math.abs(x)-bw/2+.25)/2-.12),0,z))}
+function led(g){[0,2.54].forEach(x=>{cylY(g,mat.tin,.25,3,x,0,0,10);cylZ(g,mat.tin,.25,1.6,x,3,.8,10)});
+  cylZ(g,mat.led,2.9,1,1.27,3,1.27+.5);const L=8.6-2.5-1;cylZ(g,mat.led,2.5,L,1.27,3,2.27+L/2);
+  const d=new THREE.Mesh(new THREE.SphereGeometry(2.5,32,16,0,Math.PI*2,0,Math.PI/2),mat.led);d.rotation.x=Math.PI/2;d.position.set(1.27,3,2.27+L);d.castShadow=true;g.add(d)}
+function tsop(g){[0,2.54,5.08].forEach(x=>cylY(g,mat.tin,.25,1,x,0,0,10));box(g,mat.plastic,5,6,2.8,2.54,.9,0);
+  const d=new THREE.Mesh(new THREE.SphereGeometry(1.9,32,16,0,Math.PI*2,0,Math.PI/2),mat.plastic);d.rotation.x=Math.PI/2;d.scale.set(1,1,.75);d.position.set(2.54,4.3,1.4);d.castShadow=true;g.add(d)}
+function usbc(g){const st=(w,h)=>{const s=new THREE.Shape();const r=h/2;s.absarc(-w/2+r,0,r,Math.PI/2,Math.PI*1.5,false);s.absarc(w/2-r,0,r,-Math.PI/2,Math.PI/2,false);return s};
+  const o=new THREE.Mesh(new THREE.ExtrudeGeometry(st(8.94,3.26),{depth:7.3,bevelEnabled:false,curveSegments:24}),mat.alu);o.position.set(0,1.63,-3.65);o.castShadow=true;g.add(o);
+  const i=new THREE.Mesh(new THREE.ShapeGeometry(st(8.2,2.5),24),mat.dark);i.position.set(0,1.63,3.66);g.add(i);box(g,mat.plastic,6.4,.7,.2,0,1.28,3.7)}
+function elec(g,h){box(g,mat.black,6.6,1,6.6,0,0,0);cylY(g,mat.alu,3.15,h-1,0,1,0,48);
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(3.16,3.16,.05,48,1,false,0,Math.PI*.75),mat.black);t.position.set(0,h+.01,0);t.rotation.y=Math.PI*.625;g.add(t)}
+function esp01(g){box(g,mat.plastic,5.08,8.5,10.16,1.27,0,3.81);
+  const mod=new THREE.Group();g.add(mod);mod.name='module';
+  box(mod,mat.plastic,5.08,2.5,10.16,1.27,8.5,3.81);
+  box(mod,mat.modpcb,24.64,1,14.22,10.54,11,3.81);
+  for(let i=0;i<4;i++)for(let j=0;j<2;j++)box(mod,mat.gold,.64,1.2,.64,j*2.54,12,i*2.54);
+  box(mod,mat.black,4.9,1.5,3.9,6.2,12,3.81);box(mod,mat.black,5,.85,5,11.3,12,3.81);box(mod,mat.tin,3.2,.8,2.5,11.5,12,8.6);
+  box(mod,mat.cap,1,.5,.5,8.6,12,0);box(mod,mat.cap,1,.5,.5,8.6,12,7.6);box(mod,M(0xff3333,{emissive:0x661010}),1,.4,.6,14.5,12,-1.6);box(mod,M(0x3388ff,{emissive:0x102266}),1,.4,.6,14.5,12,-.4);
+  for(let k=0;k<7;k++){box(mod,mat.gold,.4,.04,11.8,16.9+k*.9,12,3.81)}for(let k=0;k<6;k++){box(mod,mat.gold,.9,.04,.4,17.35+k*.9,12,k%2?-2.1:9.7)}
+  return mod}
+let MOD=null;
+function build(f){
+  const g=new THREE.Group();const n=f.fp;
+  if(/^LED_D5/.test(n))led(g);
+  else if(/MINICAST/.test(n))tsop(g);
+  else if(/USB_C/.test(n))usbc(g);
+  else if(/ESP-01/.test(n))MOD=esp01(g);
+  else if(/CP_Elec_6.3x7.7/.test(n))elec(g,7.7);
+  else if(/CP_Elec_6.3x5.4/.test(n))elec(g,5.4);
+  else if(/^R_(\d{4})/.test(n))chip(g,n.match(/^R_(\d{4})/)[1],mat.black,n.includes('1206')?.6:.5);
+  else if(/^C_(\d{4})/.test(n))chip(g,n.match(/^C_(\d{4})/)[1],mat.cap,n.includes('0805')?1.1:.8);
+  else if(/^Fuse_1206/.test(n))chip(g,'1206',mat.fuse,.85);
+  else if(n==='SOT-23')sot(g,[[-.94,-.95],[-.94,.95],[.94,0]],1.3,2.9);
+  else if(n==='SOT-23-5')sot(g,[[-1.14,-.95],[-1.14,0],[-1.14,.95],[1.14,.95],[1.14,-.95]],1.6,2.9);
+  else if(/D_SMA/.test(n)){box(g,mat.black,4.3,2,2.6,0,0,0);box(g,mat.tin,1.2,.25,1.5,-2.3,0,0);box(g,mat.tin,1.2,.25,1.5,2.3,0,0)}
+  else if(/SHT4x/.test(n)){box(g,mat.beige,1.5,.5,1.5,0,0,0);cylY(g,mat.dark,.35,.02,0,.5,0,20)}
+  else if(/KMR2/.test(n)){box(g,mat.alu,4.2,1.4,2.8,0,0,0);cylY(g,mat.plastic,.9,.5,0,1.4,0,24)}
+  else return null;
+  g.position.set(f.x,TH,f.y);g.rotation.y=f.rot*Math.PI/180;
+  g.userData=f;g.traverse(o=>{if(o.isMesh)o.userData.part=f.ref});
+  board.add(g);return g}
+const parts=D.fps.map(build).filter(Boolean);
+
+Promise.all([faceTextures('F'),faceTextures('B')]).then(([top,bot])=>{
+  const t=new THREE.Mesh(faceGeo,top);t.rotation.x=-Math.PI/2;t.position.y=TH+.003;t.receiveShadow=true;board.add(t);
+  const b=new THREE.Mesh(faceGeo,bot);b.rotation.x=-Math.PI/2;b.position.y=-.003;board.add(b);
+  $('load').remove();
+}).catch(()=>{$('load').textContent='Kart katmanları yüklenemedi.'});
+
+// selection
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.08,8,64),new THREE.MeshBasicMaterial({color:0xd9ad55}));ring.rotation.x=Math.PI/2;ring.visible=false;scene.add(ring);
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+function select(ref){const f=D.fps.find(x=>x.ref===ref);if(!f)return;
+  $('info').innerHTML=`<b>${esc(f.ref)}</b> <span class="v">${esc(f.val)}</span><p>${esc(DESC[f.ref]||'')}</p>${f.mpn?`<p>Parça: ${esc(f.mpn)}</p>`:''}`;
+  const g=parts.find(p=>p.userData.ref===ref);const bb=new THREE.Box3().setFromObject(g);const s=bb.getSize(new THREE.Vector3());
+  ring.scale.setScalar(Math.max(s.x,s.z)*.55+.6);ring.position.set((bb.min.x+bb.max.x)/2,TH+.1,(bb.min.z+bb.max.z)/2);ring.visible=true}
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+  const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr,camera);const hit=ray.intersectObjects(parts,true).find(h=>h.object.visible&&h.object.userData.part&&(!MOD||MOD.visible||!isIn(h.object,MOD)));
+  if(hit)select(hit.object.userData.part)});
+const isIn=(o,p)=>{while(o){if(o===p)return true;o=o.parent}return false};
+
+// views
+const views={vTop:[0,150,0.01],vIso:[62,68,92],vBot:[0,-150,0.01]};
+let tween=null;
+const fit=()=>Math.max(1,1.35/camera.aspect);
+function go(id){const to=new THREE.Vector3(...views[id]).multiplyScalar(fit());const from=camera.position.clone();const t0=performance.now();const dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:700;
+  tween=now=>{const k=dur?Math.min(1,(now-t0)/dur):1;const e=k<.5?2*k*k:1-(-2*k+2)**2/2;camera.position.lerpVectors(from,to,e);if(k>=1)tween=null}}
+['vTop','vIso','vBot'].forEach(id=>$(id).addEventListener('click',()=>go(id)));
+$('tMod').addEventListener('click',e=>{if(!MOD)return;MOD.visible=!MOD.visible;e.currentTarget.setAttribute('aria-pressed',MOD.visible)});
+$('tRot').addEventListener('click',e=>{controls.autoRotate=!controls.autoRotate;e.currentTarget.setAttribute('aria-pressed',controls.autoRotate)});
+
+
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(!placed){camera.position.set(...views.vIso).multiplyScalar(fit());placed=true}});let placed=false;ro.observe(stage);
+renderer.setAnimationLoop(now=>{if(tween)tween(now);controls.update();ground.visible=camera.position.y>0;ring.material.opacity=1;renderer.render(scene,camera)});
+select('D2');
+}catch(err){$('load').textContent='3D görünüm bu cihazda açılamadı: '+err.message;}
+}
+</script>
+</body>
+</html>

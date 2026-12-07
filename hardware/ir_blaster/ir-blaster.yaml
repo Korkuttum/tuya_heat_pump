@@ -3,7 +3,7 @@
 # Pin atamaları (kart ile birebir):
 #   GPIO0 -> I2C SDA (sensör)      4.7k pull-up, boot için HIGH kalır
 #   GPIO2 -> I2C SCL (sensör)      4.7k pull-up, boot için HIGH kalır
-#   GPIO3 (RX) -> IR verici        AO3400 MOSFET kapısı, 10k pull-down
+#   GPIO3 (RX) -> IR verici        AO3400A kapısı, 10k pull-down, 8 LED (4 dizi x 2)
 #   GPIO1 (TX) -> IR alıcı         TSOP38238 çıkışı, 1k seri direnç
 #
 # İlk yükleme: ESP-01'i karttan çıkarıp USB-ESP01 adaptörüyle yükleyin.
@@ -41,25 +41,14 @@ i2c:
   scl: GPIO2
   scan: true
 
-# Varsayılan: AHT20 modülü. SHT30 kullanıyorsanız alttaki bloğu açın.
+# SHT40 (kart üzerinde, I2C adres 0x44)
 sensor:
-  - platform: aht10
-    variant: AHT20
+  - platform: sht4x
     temperature:
       name: "Sıcaklık"
-      filters:
-        - offset: 0.0   # Gerekirse kalibrasyon için düzeltin
     humidity:
       name: "Nem"
     update_interval: 30s
-
-  # - platform: sht3xd
-  #   address: 0x44
-  #   temperature:
-  #     name: "Sıcaklık"
-  #   humidity:
-  #     name: "Nem"
-  #   update_interval: 30s
 
   - platform: wifi_signal
     name: "Wi-Fi Sinyal"

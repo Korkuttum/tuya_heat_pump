@@ -1,0 +1,3 @@
+(fp_lib_table
+  (lib (name "ir_blaster")(type "KiCad")(uri "${KIPRJMOD}/ir_blaster.pretty")(options "")(descr "Project footprints"))
+)

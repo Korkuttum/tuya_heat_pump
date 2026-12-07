@@ -1,0 +1,194 @@
+** Drc report for /home/user/tuya_heat_pump/hardware/ir_blaster/kicad/ir_blaster.kicad_pcb **
+** Created on 2026-12-07 08:40:28 **
+
+** Found 58 DRC violations **
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(87.3590 mm, 98.7300 mm): Footprint Text 'EN' of J2
+    @(86.7225 mm, 98.6373 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(95.1900 mm, 96.1900 mm): Line on F.Silkscreen
+    @(94.0590 mm, 96.1900 mm): Footprint Text 'GND' of J2
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(94.0590 mm, 101.2700 mm): Footprint Text 'IO0' of J2
+    @(95.1900 mm, 101.9456 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(94.0590 mm, 96.1900 mm): Footprint Text 'GND' of J2
+    @(95.1900 mm, 101.9456 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(94.0590 mm, 98.7300 mm): Footprint Text 'IO2' of J2
+    @(95.1900 mm, 101.9456 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(87.3590 mm, 101.2700 mm): Footprint Text 'RST' of J2
+    @(85.6775 mm, 101.8373 mm): Line on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(100.0000 mm, 101.6000 mm): PCB Text '8x 940nm  38kHz  5V 1A' on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(100.0000 mm, 96.0000 mm): PCB Text 'IR BLASTER' on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(100.0000 mm, 99.2000 mm): PCB Text 'ESP-01  rev 1.0  2026-12' on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(100.0000 mm, 104.0000 mm): PCB Text 'IO0=SDA IO2=SCL RX=IR_TX TX=IR_RX' on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(87.3590 mm, 98.7300 mm): Footprint Text 'EN' of J2
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(87.3590 mm, 101.2700 mm): Footprint Text 'RST' of J2
+[starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
+    Local override; Severity: error
+    @(129.6000 mm, 100.0000 mm): Zone [GND] on F.Cu
+    @(96.7500 mm, 122.1550 mm): Pad A1 [GND] of J1 on F.Cu
+[starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
+    Local override; Severity: error
+    @(129.6000 mm, 100.0000 mm): Zone [GND] on F.Cu
+    @(96.7500 mm, 122.1550 mm): Pad B12 [GND] of J1 on F.Cu
+[lib_footprint_issues]: The current configuration does not include the library 'Button_Switch_SMD'.
+    Local override; Severity: warning
+    @(89.0000 mm, 88.5000 mm): Footprint SW1
+[lib_footprint_issues]: The current configuration does not include the library 'Fiducial'.
+    Local override; Severity: warning
+    @(118.3848 mm, 118.3848 mm): Footprint FID1
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(99.0000 mm, 115.8000 mm): Footprint D1
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(82.1102 mm, 117.8898 mm): Footprint H2
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(97.8000 mm, 79.6000 mm): Footprint R11
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(125.3000 mm, 100.0000 mm): Footprint H1
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(118.7788 mm, 93.5962 mm): Footprint D9
+[lib_footprint_issues]: The current configuration does not include the library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(95.8000 mm, 110.6000 mm): Footprint U1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(82.6000 mm, 98.4000 mm): Footprint R13
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(117.8068 mm, 108.7505 mm): Footprint D2
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(101.4000 mm, 119.8000 mm): Footprint R1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(86.2000 mm, 101.6000 mm): Footprint R4
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(97.8000 mm, 88.8000 mm): Footprint R5
+[lib_footprint_issues]: The current configuration does not include the library 'Fiducial'.
+    Local override; Severity: warning
+    @(118.3848 mm, 81.6152 mm): Footprint FID2
+[lib_footprint_issues]: The current configuration does not include the library 'Sensor_Humidity'.
+    Local override; Severity: warning
+    @(74.4000 mm, 98.8000 mm): Footprint U3
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(102.2000 mm, 79.6000 mm): Footprint C6
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(106.6255 mm, 112.1179 mm): Footprint C1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(115.9164 mm, 104.7147 mm): Footprint R7
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(101.0000 mm, 86.0000 mm): Footprint R6
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(86.2000 mm, 98.4000 mm): Footprint R3
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(81.2212 mm, 106.4038 mm): Footprint D5
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(82.1932 mm, 91.2495 mm): Footprint D6
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(92.6000 mm, 110.6000 mm): Footprint C2
+[lib_footprint_issues]: The current configuration does not include the library 'OptoDevice'.
+    Local override; Severity: warning
+    @(102.5400 mm, 75.0000 mm): Footprint U2
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(82.6000 mm, 101.6000 mm): Footprint R14
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(89.8794 mm, 117.0654 mm): Footprint D4
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(100.0000 mm, 82.4000 mm): Footprint R12
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(99.2000 mm, 110.6000 mm): Footprint C3
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(74.4000 mm, 101.6000 mm): Footprint C7
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(82.1102 mm, 82.1102 mm): Footprint H3
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(84.0836 mm, 95.2853 mm): Footprint R9
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(89.5000 mm, 107.0000 mm): Footprint C5
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(98.6000 mm, 99.6000 mm): Footprint C4
+[lib_footprint_issues]: The current configuration does not include the library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(101.0000 mm, 88.8000 mm): Footprint Q1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(103.7745 mm, 119.3179 mm): Footprint R2
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(107.8574 mm, 118.2185 mm): Footprint D3
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(88.4000 mm, 111.6000 mm): Footprint R8
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(108.7505 mm, 82.1932 mm): Footprint D8
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(93.5962 mm, 81.2212 mm): Footprint D7
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_USB'.
+    Local override; Severity: warning
+    @(100.0000 mm, 126.2000 mm): Footprint J1
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(97.4000 mm, 119.4000 mm): Footprint F1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(104.7147 mm, 84.0836 mm): Footprint R10
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(100.0000 mm, 100.0000 mm): Circle on Edge.Cuts
+    @(95.3000 mm, 128.2000 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(100.0000 mm, 100.0000 mm): Circle on Edge.Cuts
+    @(104.7000 mm, 128.2000 mm): Line on F.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

@@ -1,0 +1,5 @@
+*-backups/
+*.kicad_prl
+fp-info-cache
+routing/logs/
+__pycache__/
