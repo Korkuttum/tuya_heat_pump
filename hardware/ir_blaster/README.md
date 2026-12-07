@@ -23,6 +23,9 @@ UART pinleri IR'a ayrıldığı için ilk yükleme ESP-01 karttan çıkarılarak
 cd kicad
 FREEROUTING=/yol/freerouting-1.9.0.jar tools/build.sh   # şema, yerleşim, otomatik yol, DRC
 /usr/bin/python3 tools/make_3d.py                        # ../index.html
+/usr/bin/python3 tools/export_fab.py                      # fab/: Gerber zip, BOM, CPL
 ```
+
+Üretim dosyaları ve güncel fiyat teklifleri: `kicad/fab/` (`FIYAT.md`).
 
 Bağlantılar ve parçalar `kicad/tools/design.py` dosyasında tanımlıdır. Şema ve PCB bu dosyadan üretilir.

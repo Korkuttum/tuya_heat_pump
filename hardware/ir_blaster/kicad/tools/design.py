@@ -101,6 +101,20 @@ for i in range(2):
     part(f"FID{i+1}", "Fiducial", "Mechanical:Fiducial", "Fiducial:Fiducial_1mm_Mask2mm",
          {}, "", "mech", (228.6 + i * 10.16, 238.76))
 
+# LCSC part numbers (checked in stock Dec 2026). Blank = choose/stock by hand before ordering:
+# C1 (no 220uF/10V 6.3x7.7 SMD in stock), J2 (2x4 female header), SW1 (KMR221G out of stock),
+# U3 (only SHT40 clones listed; source genuine Sensirion SHT40-AD1B).
+LCSC = {
+    "J1": "C165948", "R1": "C23186", "R2": "C23186", "F1": "C20802", "D1": "C19077524",
+    "C2": "C15850", "C3": "C15850", "U1": "C23380830", "C4": "C970682", "C5": "C14663", "C7": "C14663",
+    "R3": "C25804", "R4": "C25804", "R6": "C25804", "Q1": "C347475", "R5": "C22775", "R11": "C22775",
+    "R7": "C17903", "R8": "C17903", "R9": "C17903", "R10": "C17903", "U2": "C141632", "C6": "C19666",
+    "R12": "C21190", "R13": "C23162", "R14": "C23162",
+    **{f"D{i}": "C94857" for i in range(2, 10)},
+}
+for _p in P:
+    _p["lcsc"] = _p["lcsc"] or LCSC.get(_p["ref"], "")
+
 POWER_NETS = {"+5V", "+3V3", "GND"}
 
 
