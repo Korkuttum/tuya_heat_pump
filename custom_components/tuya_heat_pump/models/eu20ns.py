@@ -375,6 +375,17 @@ SWITCH_TYPES = {
         "icon": "mdi:weather-night",
         "conversion": "value in [1, True, '1', 'true', 'on', 'yes', 'enable', 'open']"
     },
+    # dp 124 is also kept as a binary sensor (BINARY_SENSOR_TYPES
+    # "cooling_heating") so existing entities keep their unique_id.
+    # This switch writes the same DP, useful in Hot_Heating mode before
+    # adjusting the circuit setpoints (issue #9).
+    "cooling_heating_switch": {
+        "dp_id": 124,
+        "code": "cooling_heating",
+        "name": "AC Temperature Setting Mode Switch",
+        "icon": "mdi:fire",
+        "conversion": "value in [1, True, '1', 'true', 'on', 'yes', 'enable', 'open']"
+    },
 }
 
 # ====================================================
