@@ -17,6 +17,7 @@ from .coordinator import TuyaScaleDataUpdateCoordinator
 from .raw_codec import decode_raw_field as _decode_raw_field
 from .raw_codec import resolve_raw_source as _resolve_raw_source
 from .raw_codec import watch_pending_raw_entities
+from .raw_codec import normalize_raw_payload
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -37,6 +38,13 @@ async def async_setup_entry(
     sensor_configs = coordinator.model_mapping.get("sensors", {})
     
     for sensor_code, sensor_config in sensor_configs.items():
+        # A model with a known, fixed-size raw source can register immediately.
+        # Values stay unavailable until a complete block arrives. This also
+        # exposes raw diagnostics when the first local poll omits the block.
+        if sensor_config.get("raw_source") and "payload_size" in sensor_config:
+            sensors.append(TuyaHeatpumpSensor(coordinator, sensor_code, sensor_config))
+            continue
+
         # Raw-field sensor: value comes from decoding a raw payload DP
         if "field_index" in sensor_config or "byte_offset" in sensor_config:
             raw_source = _resolve_raw_source(coordinator, sensor_config)
@@ -102,14 +110,27 @@ class TuyaHeatpumpSensor(SensorEntity):
         self._attr_name = config.get('name', sensor_code)
         self._attr_native_unit_of_measurement = config.get('unit')
         self._attr_icon = config.get('icon')
+        if category := config.get('entity_category'):
+            self._attr_entity_category = EntityCategory(category)
+        if 'payload_size' in config:
+            self._attr_should_poll = False
         self._attr_device_class = config.get('device_class')
         self._attr_state_class = config.get('state_class')
         self._attr_has_entity_name = True
         self._attr_device_info = coordinator.device_info
+
         # Opt-in ("ignore_drops" in the model file) for counters whose
         # device now and then reports a far too low value for one update.
         self._last_good = None
         self._low_streak = 0
+
+    def _status_payload(self) -> str | None:
+        """Read and validate an opt-in fixed-size raw status block."""
+        source = _resolve_raw_source(self.coordinator, self._config)
+        item = (self.coordinator.data or {}).get(source)
+        if not isinstance(item, dict):
+            return None
+        return normalize_raw_payload(item.get("value"), self._config["payload_size"])
 
     def _lookup_code(self) -> str:
         """The real Tuya DP code to use for coordinator.data lookups.
@@ -140,10 +161,18 @@ class TuyaHeatpumpSensor(SensorEntity):
         return self.coordinator.device_info
 
     @property
-    def native_value(self) -> str | None:
+    def native_value(self) -> str | float | None:
         """Return the state of the sensor."""
         if self._sensor_code == "calculated_power":
             return self._calculate_power()
+
+        payload = None
+        if "payload_size" in self._config:
+            payload = self._status_payload()
+            if payload is None:
+                return None
+            if "field_index" not in self._config and "byte_offset" not in self._config:
+                return payload
 
         # Raw-field sensor: decode from the raw payload DP
         if "field_index" in self._config or "byte_offset" in self._config:
@@ -152,15 +181,25 @@ class TuyaHeatpumpSensor(SensorEntity):
                 return None
             if not self.coordinator.data or raw_source not in self.coordinator.data:
                 return None
-            b64_value = self.coordinator.data[raw_source].get('value')
-            raw_value = _decode_raw_field(
-                b64_value,
-                self._config.get('field_index', 0),
-                self._config.get('encoding', 'int32_be'),
-                byte_offset=self._config.get('byte_offset'),
-            )
-            if raw_value is None:
-                return None
+            b64_value = payload or self.coordinator.data[raw_source].get('value')
+            field_index = self._config.get('field_index', 0)
+            if isinstance(field_index, (tuple, list)):
+                # Derived readings use fields from the same status snapshot,
+                # e.g. conversion "value[0] - value[1]" for water delta T.
+                raw_value = tuple(
+                    _decode_raw_field(b64_value, index, self._config.get('encoding', 'int32_be'))
+                    for index in field_index
+                )
+                if not raw_value or any(value is None for value in raw_value):
+                    return None
+            else:
+                raw_value = _decode_raw_field(
+                    b64_value, field_index,
+                    self._config.get('encoding', 'int32_be'),
+                    byte_offset=self._config.get('byte_offset'),
+                )
+                if raw_value is None:
+                    return None
             # Optional guard: another field in the SAME raw block that must
             # be non-zero for this value to mean anything. Needed when a
             # register carries (selector, value) pairs -- e.g. a fault
@@ -270,6 +309,13 @@ class TuyaHeatpumpSensor(SensorEntity):
     @property
     def available(self) -> bool:
         """Return if entity is available."""
+        if "payload_size" in self._config:
+            return (
+                self.coordinator.last_update_success
+                and self.coordinator.is_online
+                and self.native_value is not None
+            )
+
         if self._sensor_code in ["calculated_power", "total_energy"]:
             return self.coordinator.last_update_success
 
