@@ -57,6 +57,30 @@ def decode_raw_field(b64_string: str | None, field_index: int,
         return None
 
 
+def normalize_raw_payload(value, expected_size: int) -> str | None:
+    """Validate a fixed-size status block and return canonical Base64.
+
+    Tuya cloud uses Base64; raw bytes and hexadecimal text are also
+    accepted for compatibility with the former local extension. Exact size and strict Base64 checks prevent truncated
+    status blocks from looking like valid partial telemetry. Opt-in only:
+    existing models and raw-field writes retain their current behavior.
+    """
+    try:
+        if isinstance(value, (bytes, bytearray)) and len(value) == expected_size:
+            payload = bytes(value)
+        elif isinstance(value, str) and len(value) == expected_size * 2:
+            payload = bytes.fromhex(value)
+        elif isinstance(value, (str, bytes, bytearray)):
+            payload = base64.b64decode(value, validate=True)
+        else:
+            return None
+        if len(payload) != expected_size:
+            return None
+        return base64.b64encode(payload).decode("ascii")
+    except (ValueError, TypeError):
+        return None
+
+
 def encode_raw_field(b64_string: str | None, field_index: int,
                       encoding: str, value) -> str | None:
     """Patch a single field inside a base64 raw payload and return the
